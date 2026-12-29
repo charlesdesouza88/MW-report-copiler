@@ -115,6 +115,8 @@
 .es-when { font-size:14px; font-weight:800; color:var(--purple); margin-bottom:2px; }
 .es-state { font-size:11px; font-weight:800; padding:2px 9px; border-radius:999px; white-space:nowrap; }
 .es-state.past { background:#FFF4D6; color:#8A5A00; }
+.es-age { font-size:0.85rem; color:var(--gray-600, #6B6B6B); margin-top:2px; }
+.es-age.is-old { color:#8A5A00; font-weight:600; }
 .es-state.missed { background:#FADBD8; color:#B03A2E; }
 .es-state.today { background:#EFE2F5; color:var(--purple); }
 .es-reason, .es-missed { margin:10px 0 0; font-size:13px; line-height:1.45; }
@@ -222,6 +224,12 @@
             {% if row.teacher %}<span>Prof. do aluno: {{ row.teacher }}</span>{% endif %}
             {% if row.observacao == auto_aula_extra_marker %}<span>· Indicado no relatório</span>{% endif %}
           </div>
+          {% set age = request_age_days(row) %}
+          {% if age is none %}
+          <div class="es-age" data-request-age="">Data do pedido não registrada</div>
+          {% else %}
+          <div class="es-age{% if age >= 14 %} is-old{% endif %}" data-request-age="{{ age }}">Pedido em {{ row.requested_at }} · {% if age == 0 %}hoje{% elif age == 1 %}há 1 dia{% else %}há {{ age }} dias{% endif %}</div>
+          {% endif %}
           {% if i in orphans %}<div class="es-orphan">Aluno não encontrado no cadastro — confira o nome ou cancele este pedido.</div>{% endif %}
         </div>
         {{ type_tag(row) }}
@@ -278,7 +286,7 @@
         <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
           {{ type_tag(row) }}
           {% if due == 'missed' %}<span class="es-state missed">Faltou · reagendar</span>
-          {% elif due == 'past' %}<span class="es-state past">Registrar resultado</span>
+          {% elif due == 'past' %}{% set late = overdue_days(row) %}<span class="es-state past" data-overdue-days="{{ late }}">Registrar resultado · {{ 'atrasada há 1 dia' if late == 1 else 'atrasada há ' ~ late ~ ' dias' }}</span>
           {% elif due == 'today' %}<span class="es-state today">Hoje</span>{% endif %}
         </div>
       </div>

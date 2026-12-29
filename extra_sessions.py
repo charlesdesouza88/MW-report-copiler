@@ -12,7 +12,7 @@ from form_ui import capitalize_student_name, date_from_form, time_from_form
 EXTRA_SESSION_FIELDS = [
     'teacher', 'student_name', 'turma', 'date', 'horario', 'turno',
     'session_type', 'assuntos', 'observacao', 'contatado', 'marcado', 'realizado',
-    'assigned_teacher', 'motivo',
+    'assigned_teacher', 'motivo', 'requested_at',
 ]
 
 AUTO_AULA_EXTRA_MARKER = '__auto_aula_extra__'
@@ -32,6 +32,7 @@ EXTRA_SESSION_FIELD_LABELS = {
     'marcado': 'Marcado',
     'realizado': 'Realizado',
     'assigned_teacher': 'Professor da aula extra',
+    'requested_at': 'Pedido em',
 }
 
 SESSION_TYPE_CHOICES = ('Reforço', 'Reposição', 'Nivelamento', 'Aula extra')
@@ -562,6 +563,7 @@ def student_row_from_aula_extra_flag(student):
         'contatado': '',
         'marcado': '',
         'realizado': '',
+        'requested_at': today_label(),
     })
 
 
@@ -757,6 +759,37 @@ def session_when(row):
 
 def session_sort_key(row):
     return (parse_session_date(row.get('date')) or _date.max, (row.get('horario') or '').strip())
+
+
+def today_label(today=None):
+    """Today in the school's time zone, as dd/mm/yyyy like every other stored date."""
+    return (today or school_today()).strftime('%d/%m/%Y')
+
+
+def _days_since(value, today=None):
+    when = parse_session_date(value)
+    if when is None:
+        return None
+    return max(((today or school_today()) - when).days, 0)
+
+
+def request_age_days(row, today=None):
+    """Days since the request came in; None for requests made before the date was kept."""
+    return _days_since(row.get('requested_at'), today)
+
+
+def requested_sort_key(indexed_row):
+    """Newest request first. Requests with no date are older than any dated one and keep
+    the order they were added in (newest added first)."""
+    index, row = indexed_row
+    return (parse_session_date(row.get('requested_at')) or _date.min, index)
+
+
+def overdue_days(row, today=None):
+    """Days a scheduled class has gone past its date with no result; 0 when not overdue."""
+    if is_status_ok(row.get('realizado')) or session_due_state(row, today) not in ('past', 'missed'):
+        return 0
+    return _days_since(row.get('date'), today) or 0
 
 
 _WEEKDAY_SHORT = (

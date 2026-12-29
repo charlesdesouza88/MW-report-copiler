@@ -627,3 +627,60 @@ def test_teacher_completing_a_class_from_another_semester_is_told_to_ask_the_coo
     page = html_lib.unescape(chuck.get("/extra-sessions").get_data(as_text=True))
     assert "aparece em Concluídas do 1º semestre 2026" in page
     assert "avise a coordenação o dia em que a aula aconteceu" in page and "corrija em Editar" not in page
+
+
+def _freeze_both(monkeypatch, day):
+    import extra_sessions
+    monkeypatch.setattr(web_app, "school_today", lambda: day)
+    monkeypatch.setattr(extra_sessions, "school_today", lambda: day)
+
+
+def test_requests_keep_the_day_they_came_in_and_list_newest_first(school, monkeypatch):
+    from datetime import date
+    chuck = _client("chuck@test.local", "chuckpass")
+    _freeze_both(monkeypatch, date(2026, 10, 1))
+    _flag_jane(chuck, value="")
+    _flag_jane(chuck)  # auto request from the review flag
+    assert _jane_reposicao(school)["requested_at"] == "01/10/2026"
+    _freeze_both(monkeypatch, date(2026, 10, 20))
+    chuck.post("/extra-sessions/new", data={"student_pick": "MASTER|Jane Doe", "session_type": "Nivelamento"})
+    [nivel] = [r for r in _sessions(school) if r["session_type"] == "Nivelamento"]
+    assert nivel["requested_at"] == "20/10/2026"
+
+    panel = _panel(chuck.get("/extra-sessions").get_data(as_text=True))
+    assert "Pedido em 20/10/2026 · hoje" in panel and "Pedido em 01/10/2026 · há 19 dias" in panel
+    assert panel.index("Pedido em 20/10/2026") < panel.index("Pedido em 01/10/2026")  # newest first
+
+    # Editing the request keeps the day it came in.
+    row = _jane_reposicao(school)
+    idx, _ = _awaiting(chuck.get("/extra-sessions").get_data(as_text=True))
+    chuck.post(f"/extra-sessions/{idx}/edit", data={**_ident(row), "student_name": row["student_name"],
+                                                     "turma": "MASTER", "session_type": "Reposição",
+                                                     "motivo": "Faltou à aula 5", "observacao": ""})
+    assert _jane_reposicao(school)["requested_at"] == "01/10/2026"
+
+
+def test_requests_from_before_the_date_was_kept_say_so_and_go_last():
+    from extra_sessions import request_age_days, requested_sort_key
+    from datetime import date
+    today = date(2026, 12, 29)
+    old, newer, dated = {"requested_at": ""}, {}, {"requested_at": "28/12/2026"}
+    assert request_age_days(old, today) is None and request_age_days(dated, today) == 1
+    order = sorted([(0, old), (1, dated), (2, newer)], key=requested_sort_key, reverse=True)
+    assert [i for i, _ in order] == [1, 2, 0]  # dated first, then undated by the order they were added
+
+
+def test_overdue_class_shows_how_many_days_it_is_late(school, monkeypatch):
+    from datetime import date
+    from extra_sessions import overdue_days
+    assert overdue_days({"date": "03/11/2026", "realizado": ""}, date(2026, 12, 29)) == 56
+    assert overdue_days({"date": "30/12/2026", "realizado": ""}, date(2026, 12, 29)) == 0
+    assert overdue_days({"date": "03/11/2026", "realizado": "OK"}, date(2026, 12, 29)) == 0
+
+    _freeze_both(monkeypatch, date(2026, 10, 23))
+    admin = _client("admin@test.local", "testpass")
+    _flag_jane(_client("chuck@test.local", "chuckpass"))
+    _schedule(admin, date="2026-10-20")
+    page = admin.get("/extra-sessions").get_data(as_text=True)
+    assert 'data-overdue-days="3"' in page and "atrasada há 3 dias" in page
+    assert "a mais antiga há" in admin.get("/").get_data(as_text=True)

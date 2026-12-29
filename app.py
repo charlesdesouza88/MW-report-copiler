@@ -97,6 +97,10 @@ from extra_sessions import (
     is_status_ok,
     move_open_sessions,
     normalize_aula_extra,
+    overdue_days,
+    request_age_days,
+    requested_sort_key,
+    today_label,
     realign_open_sessions,
     parse_import_csv,
     session_due_state,
@@ -671,6 +675,8 @@ app.jinja_env.globals.update(
     is_awaiting_schedule=is_awaiting_schedule,
     display_student_name=display_student_name,
     session_due_state=session_due_state,
+    overdue_days=overdue_days,
+    request_age_days=request_age_days,
     session_reason=session_reason,
     session_when=session_when,
     storage_date_to_iso=storage_date_to_iso,
@@ -3209,17 +3215,19 @@ def dashboard():
 def _extra_session_counts(user, all_students, visible_students):
     """Reforço/reposição numbers for the dashboard, without writing anything."""
     if not user:
-        return {'requested': 0, 'scheduled': 0, 'overdue': 0}
+        return {'requested': 0, 'scheduled': 0, 'overdue': 0, 'overdue_max_days': 0}
     scope = all_students if has_full_data_access(user['role']) else visible_students
     _, rows = _scoped_extra_sessions()
     stages = [session_stage(r) for r in rows]
     # Students flagged in the review whose request row is created on the next Reforço page load.
     not_yet_listed = len(flagged_students_without_session(scope, rows))
+    late = [overdue_days(r) for r, st in zip(rows, stages)
+            if st == 'scheduled' and session_due_state(r) in ('past', 'missed')]
     return {
         'requested': stages.count('requested') + not_yet_listed,
         'scheduled': stages.count('scheduled'),
-        'overdue': sum(1 for r, st in zip(rows, stages)
-                       if st == 'scheduled' and session_due_state(r) in ('past', 'missed')),
+        'overdue': len(late),
+        'overdue_max_days': max(late, default=0),
     }
 
 
@@ -4069,10 +4077,10 @@ def extra_sessions():
 
     # Every list keeps (index in `rows`, row): the index is what the row routes expect.
     indexed = list(enumerate(rows))
+    # Newest request first; the card shows when each came in and how long it has waited.
     requested = sorted(
         [(i, r) for i, r in indexed if session_stage(r) == 'requested'],
-        key=lambda ir: (ir[1].get('teacher', '').casefold(), ir[1].get('turma', '').casefold(),
-                        display_student_name(ir[1]).casefold()),
+        key=requested_sort_key, reverse=True,
     )
     scheduled = sorted([(i, r) for i, r in indexed if session_stage(r) == 'scheduled'],
                        key=lambda ir: session_sort_key(ir[1]))
@@ -4231,6 +4239,7 @@ def extra_session_new():
                 'turma': turma,
                 'session_type': session_type,
                 'motivo': (request.form.get('motivo') or '').strip(),
+                'requested_at': today_label(),
             })
             all_rows.append(new_row)
             _save_extra_sessions(all_rows)
@@ -4270,6 +4279,7 @@ def extra_session_edit(idx):
         current = visible[idx]
         if current.get('observacao') == AUTO_AULA_EXTRA_MARKER and not updated.get('observacao'):
             updated['observacao'] = AUTO_AULA_EXTRA_MARKER  # keeps the request tied to the student flag
+        updated['requested_at'] = current.get('requested_at', '')  # not on the form; keep it
         if user['role'] == ROLE_TEACHER:
             # The student's teacher and the class assignment belong to the row, not to whoever
             # edits it (a teacher giving another teacher's reforço must not take the student over).
