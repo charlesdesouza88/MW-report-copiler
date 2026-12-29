@@ -671,7 +671,6 @@ app.jinja_env.globals.update(
     is_awaiting_schedule=is_awaiting_schedule,
     display_student_name=display_student_name,
     session_due_state=session_due_state,
-    readable_class_code=lambda code: readable_class_code(code),
     session_reason=session_reason,
     session_when=session_when,
     storage_date_to_iso=storage_date_to_iso,
@@ -685,6 +684,7 @@ app.jinja_env.globals.update(
     parse_lesson_month=parse_lesson_month,
     semester_for_date=semester_for_date,
     likely_swapped_date=lambda row, sid: likely_swapped_date(row, sid),
+    readable_class_code=lambda code: readable_class_code(code),
 )
 
 SAVE_CONFLICT_MESSAGE = (
