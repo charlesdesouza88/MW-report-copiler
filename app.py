@@ -671,6 +671,7 @@ app.jinja_env.globals.update(
     is_awaiting_schedule=is_awaiting_schedule,
     display_student_name=display_student_name,
     session_due_state=session_due_state,
+    readable_class_code=lambda code: readable_class_code(code),
     session_reason=session_reason,
     session_when=session_when,
     storage_date_to_iso=storage_date_to_iso,
@@ -3547,6 +3548,13 @@ def _class_name_from_student_row(row):
     return display
 
 
+def readable_class_code(code):
+    """A class code nobody has named yet, made readable: KIDS_01_SUNNY → Kids 01 Sunny,
+    teens 01 → Teens 01, CLOUD → Cloud. Short words (VIP, A1) stay as typed."""
+    words = re.split(r'[\s_]+', (code or '').strip())
+    return ' '.join(w.capitalize() if w.isalpha() and len(w) > 3 else w for w in words if w)
+
+
 def _turma_display_map(rows, user):
     """Map turma code → class name (dashboard registry first; never the student's nível)."""
     labels = {}
@@ -3562,10 +3570,8 @@ def _turma_display_map(rows, user):
         code = (row.get('turma') or '').strip()
         if not code or code in labels:
             continue
-        if user and has_full_data_access(user['role']):
-            labels[code] = _class_name_from_student_row(row)
-        else:
-            labels[code] = code
+        name = _class_name_from_student_row(row)
+        labels[code] = readable_class_code(code) if name == code else name
     return labels
 
 
@@ -4118,6 +4124,7 @@ def extra_sessions():
         orphans=orphans,
         perms=perms,
         schedule_teacher_names=_teacher_names_for_forms() if full_access else [],
+        turma_labels=_turma_display_map(visible_students, user),
         request_teachers=_names(requested, 'teacher'),
         done_teachers=sorted({class_teacher(r) for _, r in done if class_teacher(r)}),
         done_types=_names(done, 'session_type'),
@@ -4859,7 +4866,7 @@ def _build_report_rows(individual, diagnostics, students, lessons, snapshots):
 def _report_turma_filters(report_rows, students, user):
     codes = sorted({row['turma'].strip() for row in report_rows if row.get('turma', '').strip()})
     labels = _turma_display_map(students, user)
-    return [{'code': code, 'label': labels.get(code, code)} for code in codes]
+    return [{'code': code, 'label': labels.get(code) or readable_class_code(code)} for code in codes]
 
 
 def _student_for_report_file(path, students, month):
@@ -5502,6 +5509,9 @@ def reports():
             {row['month'] for row in report_rows if row.get('month')},
             reverse=True,
         )
+        # Open on the chosen month only when it has reports; otherwise the list showed
+        # "0 de N" under a non-empty heading. Say so and show every month instead.
+        month_has_reports = selected_month in months_in_reports
 
         return render_template(
             'reports.html',
@@ -5511,6 +5521,7 @@ def reports():
             turma_labels=_turma_display_map(students, user),
             available_months=available_months,
             selected_month=selected_month,
+            month_has_reports=month_has_reports,
             default_month=_get_review_month(lessons),
             generate_warning=session.pop('generate_warning', None),
         )

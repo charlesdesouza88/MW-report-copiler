@@ -79,11 +79,14 @@
 {% endcall %}
 
 <div class="section-title mb-16">Relatórios ({{ report_rows|length }})</div>
+{% if selected_month and not month_has_reports %}
+<p class="text-gray font-sm mb-16" data-month-empty="{{ selected_month }}">Ainda não há relatórios de {{ month_label(selected_month) }}. Mostrando todos os meses.</p>
+{% endif %}
 
 <div class="reports-cards-view">
   {% for row in report_rows %}
   {% set trend = row.trend %}
-  {% set turma_label = turma_labels.get(row.turma, row.turma) if row.turma else '' %}
+  {% set turma_label = (turma_labels.get(row.turma) or readable_class_code(row.turma)) if row.turma else '' %}
   <div class="report-card report-row filter-row-item"
        style="--filter-i: {{ loop.index0 % 12 }}"
        data-filter-id="{{ loop.index0 }}"
@@ -135,7 +138,7 @@
     <tbody>
       {% for row in report_rows %}
       {% set trend = row.trend %}
-      {% set turma_label = turma_labels.get(row.turma, row.turma) if row.turma else '' %}
+      {% set turma_label = (turma_labels.get(row.turma) or readable_class_code(row.turma)) if row.turma else '' %}
       <tr class="report-row filter-row-item"
           style="--filter-i: {{ loop.index0 % 12 }}"
           data-filter-id="{{ loop.index0 }}"
@@ -228,6 +231,18 @@ function openPrint(e, url) {
 }
 </script>
 {% if report_rows %}
-{{ list_filter_script('.report-row', 'reports', '#filter-reports', ['month', 'turma', 'report_kind'], {'month': selected_month} if selected_month else none) }}
+{% if selected_month and not month_has_reports %}
+{# The month in the link has no reports: drop it from the address so the filter shows every month. #}
+<script>
+(function () {
+  var url = new URL(window.location.href);
+  if (url.searchParams.has('month')) {
+    url.searchParams.delete('month');
+    window.history.replaceState(null, '', url.toString());
+  }
+})();
+</script>
+{% endif %}
+{{ list_filter_script('.report-row', 'reports', '#filter-reports', ['month', 'turma', 'report_kind'], {'month': selected_month} if selected_month and month_has_reports else none) }}
 {% endif %}
 {% endblock %}

@@ -218,7 +218,7 @@
         <div>
           <div class="es-name"><strong>{{ display_student_name(row) }}</strong></div>
           <div class="es-meta">
-            {% if row.turma %}<span class="tag">{{ row.turma }}</span>{% endif %}
+            {% if row.turma %}<span class="tag">{{ turma_labels.get(row.turma) or readable_class_code(row.turma) }}</span>{% endif %}
             {% if row.teacher %}<span>Prof. do aluno: {{ row.teacher }}</span>{% endif %}
             {% if row.observacao == auto_aula_extra_marker %}<span>· Indicado no relatório</span>{% endif %}
           </div>
@@ -269,7 +269,7 @@
           <div class="es-when">{{ session_when(row) or 'Sem data' }}</div>
           <div class="es-name"><strong>{{ display_student_name(row) }}</strong></div>
           <div class="es-meta">
-            {% if row.turma %}<span class="tag">{{ row.turma }}</span>{% endif %}
+            {% if row.turma %}<span class="tag">{{ turma_labels.get(row.turma) or readable_class_code(row.turma) }}</span>{% endif %}
             <span>Aula com <strong>Prof. {{ class_teacher(row) or '—' }}</strong></span>
             {% if row.assigned_teacher and row.teacher and row.assigned_teacher != row.teacher %}<span>· aluno de {{ row.teacher }}</span>{% endif %}
           </div>
@@ -352,7 +352,7 @@
         </div>
         {{ type_tag(row) }}
       </div>
-      {% if row.turma %}<div class="font-sm" style="margin-bottom:8px;"><span class="tag">{{ row.turma }}</span></div>{% endif %}
+      {% if row.turma %}<div class="font-sm" style="margin-bottom:8px;"><span class="tag">{{ turma_labels.get(row.turma) or readable_class_code(row.turma) }}</span></div>{% endif %}
       {% if row.assuntos and row.assuntos != row.session_type %}<p class="font-sm" style="margin-bottom:2px;"><strong>Trabalhado:</strong></p><div class="font-sm es-clamp" data-clamp style="margin-bottom:6px;">{{ row.assuntos|replace("**", "") }}</div>{% endif %}
       {% if row.motivo %}<p class="font-sm text-gray" style="margin-bottom:6px;">Motivo: {{ row.motivo }}</p>{% endif %}
       {% if row.observacao and row.observacao != auto_aula_extra_marker %}<div class="font-sm text-gray es-clamp" data-clamp style="margin-bottom:10px;">{{ row.observacao }}</div>{% endif %}
@@ -395,7 +395,7 @@
             data-search="{{ (row.student_name ~ ' ' ~ (row.turma or '') ~ ' ' ~ (row.session_type or '') ~ ' ' ~ class_teacher(row) ~ ' ' ~ (row.assuntos or '') ~ ' ' ~ (row.motivo or ''))|lower }}">
           <td>
             <strong>{{ display_student_name(row) }}</strong>
-            {% if row.turma %}<div class="font-sm" style="margin-top:4px;"><span class="tag">{{ row.turma }}</span></div>{% endif %}
+            {% if row.turma %}<div class="font-sm" style="margin-top:4px;"><span class="tag">{{ turma_labels.get(row.turma) or readable_class_code(row.turma) }}</span></div>{% endif %}
           </td>
           <td>{{ type_tag(row) }}</td>
           <td class="font-sm es-nowrap">{% set when = session_when(row) %}{% if ' · ' in when %}{{ when.split(' · ')[0] }}<div class="text-gray">{{ when.split(' · ')[1] }}</div>{% else %}{{ when or '—' }}{% endif %}</td>
