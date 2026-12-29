@@ -3638,3 +3638,52 @@ def test_login_rate_limit_counts_attempts_not_page_loads(monkeypatch, tmp_path):
     assert codes[10] == 429
     blocked = client.post("/login", data={"email": "admin@test.local", "password": "nope"})
     assert "Muitas tentativas" in blocked.get_data(as_text=True)
+
+
+def test_login_limit_is_shared_by_every_worker(tmp_path):
+    from login_throttle import LoginThrottle
+    # Two workers are two objects reading the same folder.
+    worker_a = LoginThrottle(limit=3, window_seconds=60, directory=tmp_path)
+    worker_b = LoginThrottle(limit=3, window_seconds=60, directory=tmp_path)
+    assert [worker_a.hit("1.2.3.4", now=100), worker_b.hit("1.2.3.4", now=101),
+            worker_a.hit("1.2.3.4", now=102)] == [True, True, True]
+    assert worker_b.hit("1.2.3.4", now=103) is False  # the 4th attempt, whichever worker gets it
+    assert worker_a.hit("5.6.7.8", now=103) is True  # other addresses are counted apart
+    assert worker_a.hit("1.2.3.4", now=170) is True  # the window has passed
+    assert "1.2.3.4" not in "".join(p.read_text() for p in tmp_path.glob("*.json"))
+    assert not any("1.2.3.4" in p.name for p in tmp_path.glob("*.json"))
+
+
+def test_login_throttle_lets_attempts_through_when_the_disk_fails(tmp_path):
+    from login_throttle import LoginThrottle
+    blocker = tmp_path / "not-a-dir"
+    blocker.write_text("x")
+    assert LoginThrottle(limit=1, directory=blocker).hit("1.2.3.4") is True
+
+
+def test_login_form_labels_point_at_their_fields():
+    client = web_app.app.test_client()
+    html = client.get("/login").get_data(as_text=True)
+    assert '<label for="login-email">' in html and 'id="login-email"' in html
+    assert '<label for="login-password">' in html and 'id="login-password"' in html
+
+
+def test_health_db_does_not_read_every_row(monkeypatch):
+    calls = []
+
+    class FakeStore:
+        def check_connection(self):
+            calls.append("select 1")
+
+        def __getattr__(self, name):
+            def load(*_a, **_k):
+                calls.append(name)
+                return []
+            return load
+
+    monkeypatch.setattr(web_app, "DATABASE_URL", "postgresql://example")
+    monkeypatch.setattr(web_app, "db_store", FakeStore())
+    monkeypatch.setattr(web_app, "_init_application_services", lambda: None)
+    response = web_app.app.test_client().get("/health/db")
+    assert response.status_code == 200 and '"connected": true' in response.get_data(as_text=True)
+    assert calls == ["select 1"]

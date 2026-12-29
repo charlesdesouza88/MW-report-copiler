@@ -78,12 +78,12 @@ input:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px 
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-group">
-      <label>E-mail</label>
-      <input type="email" name="email" value="{{ request.form.get('email', '') }}" placeholder="email@escola.com" autocomplete="username" required autofocus>
+      <label for="login-email">E-mail</label>
+      <input type="email" id="login-email" name="email" value="{{ request.form.get('email', '') }}" placeholder="email@escola.com" autocomplete="username" required autofocus>
     </div>
     <div class="form-group">
-      <label>Senha</label>
-      <input type="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+      <label for="login-password">Senha</label>
+      <input type="password" id="login-password" name="password" placeholder="••••••••" autocomplete="current-password" required>
     </div>
     <button type="submit" class="btn-submit">Entrar</button>
   </form>
