@@ -79,7 +79,7 @@
       {% else %}{{ 'pedido aguardando' if extra.requested == 1 else 'pedidos aguardando' }} agendamento{% endif %}
     </div>
     {% if extra.overdue %}
-    <div class="stat-alert">{{ extra.overdue }} {{ 'aula precisa' if extra.overdue == 1 else 'aulas precisam' }} de resultado ou reagendamento</div>
+    <div class="stat-alert">{{ extra.overdue }} {{ 'aula precisa' if extra.overdue == 1 else 'aulas precisam' }} de resultado ou reagendamento{% if extra.overdue_max_days > 1 %} · a mais antiga há {{ extra.overdue_max_days }} dias{% endif %}</div>
     {% elif extra.scheduled %}
     <div class="stat-sub">{{ extra.scheduled }} {{ 'aula agendada' if extra.scheduled == 1 else 'aulas agendadas' }}</div>
     {% endif %}
