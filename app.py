@@ -33,6 +33,7 @@ from flask import (
     url_for,
 )
 from flask_limiter import Limiter
+from werkzeug.exceptions import TooManyRequests
 from flask_limiter.util import get_remote_address
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -156,6 +157,7 @@ from lesson_attendance import (
     students_with_attendance_in_month,
     tardy_aulas_for_student,
 )
+from login_throttle import LoginThrottle
 from login_events import (
     append_login,
     contact_email_for_user,
@@ -465,8 +467,11 @@ def _init_application_services():
         _services_ready = True
 
 
-def _database_status():
-    """Return connection diagnostics for /health/db and the dashboard."""
+def _database_status(with_counts=True):
+    """Return connection diagnostics for /health/db and the dashboard.
+
+    The public /health/db passes with_counts=False: it only needs SELECT 1, and loading
+    every student and lesson on each call let anyone make the database do full reads."""
     if not DATABASE_URL:
         return {
             'configured': False,
@@ -483,17 +488,19 @@ def _database_status():
         }
     try:
         db_store.check_connection()
-        students = db_store.load_students()
-        lessons = db_store.load_lessons()
-        return {
+        status = {
             'configured': True,
             'connected': True,
             'mode': 'postgresql',
             'message': 'Connected to PostgreSQL.',
-            'student_rows': len(students),
-            'lesson_rows': len(lessons),
-            'extra_session_rows': len(db_store.load_extra_sessions()),
         }
+        if with_counts:
+            status.update({
+                'student_rows': len(db_store.load_students()),
+                'lesson_rows': len(db_store.load_lessons()),
+                'extra_session_rows': len(db_store.load_extra_sessions()),
+            })
+        return status
     except Exception as exc:
         logger.exception('Database health check failed: %s', exc)
         return {
@@ -602,6 +609,9 @@ limiter = Limiter(
     default_limits=[],
     storage_uri=os.environ.get('RATELIMIT_STORAGE_URI', 'memory://'),
 )
+
+# Flask-Limiter's memory storage counts per worker; this one is shared by all of them.
+login_throttle = LoginThrottle(limit=10, window_seconds=60)
 
 
 @app.errorhandler(403)
@@ -3033,7 +3043,7 @@ def health():
 def health_db():
     """Database connectivity check (JSON). No secrets or row counts."""
     _init_application_services()
-    status = _database_status()
+    status = _database_status(with_counts=False)
     public_status = {
         'configured': status.get('configured'),
         'connected': status.get('connected'),
@@ -3071,6 +3081,8 @@ def login():
     user_count = len(user_store.list_users())
 
     if request.method == 'POST':
+        if not login_throttle.hit(get_remote_address()):
+            raise TooManyRequests()
         email = (request.form.get('email') or '').strip()
         password = request.form.get('password') or ''
         user = user_store.authenticate(email, password)
