@@ -9,6 +9,7 @@ def disable_security_middleware():
     web_app.app.config['WTF_CSRF_ENABLED'] = False
     web_app.limiter.reset()
     web_app.login_throttle.reset()
+    web_app.account_login_throttle.reset()
     yield
     web_app.app.config['WTF_CSRF_ENABLED'] = True
 

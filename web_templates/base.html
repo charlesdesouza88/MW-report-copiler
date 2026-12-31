@@ -70,6 +70,8 @@ svg.mw-icon-svg {
   color: var(--purple-dk); font-size: 12px;
 }
 .nav-logout:hover { color: var(--red); background: rgba(226, 75, 74, 0.12); }
+.nav-logout-form { margin: 0; }
+button.nav-logout { width: 100%; background: none; border: none; font: inherit; text-align: left; cursor: pointer; }
 
 /* ── Main ── */
 .main {
@@ -852,9 +854,12 @@ input, select, textarea { border-radius: 10px; }
     </span>
   </div>
   {% endif %}
-  <a href="{{ url_for('logout') }}" class="nav-link nav-logout">
-    <span class="nav-icon">{{ icon('log-out', 20) }}</span> Sair
-  </a>
+  <form method="post" action="{{ url_for('logout') }}" class="nav-logout-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="nav-link nav-logout">
+      <span class="nav-icon">{{ icon('log-out', 20) }}</span> Sair
+    </button>
+  </form>
 </nav>
 
 <div class="main">

@@ -242,7 +242,9 @@
             <a href="{{ url_for('teacher_profile', user_id=u.id) }}" class="btn btn-ghost btn-perfil">Perfil</a>
             <div class="user-row-toggles">
               <button type="button" class="user-toggle" data-user-panel="contact-{{ u.id }}" aria-expanded="false" aria-controls="contact-{{ u.id }}">Contato</button>
+              {% if u.can_edit %}
               <button type="button" class="user-toggle" data-user-panel="edit-{{ u.id }}" aria-expanded="false" aria-controls="edit-{{ u.id }}">Editar</button>
+              {% endif %}
             </div>
             </div>
           </td>
@@ -281,6 +283,7 @@
             </div>
           </td>
         </tr>
+        {% if u.can_edit %}
         <tr class="user-panel-row user-row filter-row-item" id="edit-{{ u.id }}" hidden
             data-filter-id="{{ u.id }}"
             data-role="{{ u.role }}"
@@ -328,6 +331,7 @@
             </div>
           </td>
         </tr>
+        {% endif %}
         {% else %}
         <tr><td colspan="6" style="padding:16px;color:#888;">Nenhum usuário cadastrado.</td></tr>
         {% endfor %}

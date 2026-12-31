@@ -206,9 +206,22 @@ def find_student_global_index(all_students, filtered_students, filtered_idx):
 class UserStore:
     """Persist platform users (PostgreSQL or JSON file)."""
 
-    def __init__(self, db_store=None, json_path=None):
+    def __init__(self, db_store=None, json_path=None, id_floor=None):
         self.db_store = db_store
         self.json_path = Path(json_path) if json_path else None
+        # Callable returning the highest user id still referenced elsewhere (profiles,
+        # login history, chat). New accounts start above it, so a deleted account's number
+        # (and its old sign-in cookie, profile and history) never passes to someone else.
+        self.id_floor = id_floor
+
+    def _next_id(self, users):
+        highest = max((int(u.get('id') or 0) for u in users), default=0)
+        if self.id_floor:
+            try:
+                highest = max(highest, int(self.id_floor() or 0))
+            except Exception as exc:  # a missing store must not block account creation
+                logger.warning('Could not read the highest used user id: %s', exc)
+        return highest + 1
 
     def initialize(self):
         if self.db_store:
@@ -284,7 +297,7 @@ class UserStore:
         if self._has_superadmin(users):
             return False
 
-        next_id = max((u.get('id', 0) for u in users), default=0) + 1
+        next_id = self._next_id(users)
         users.append({
             'id': next_id,
             'email': normalize_email(email),
@@ -386,7 +399,7 @@ class UserStore:
         users = self.list_users()
         if self.get_by_email(email):
             raise ValueError('Este e-mail já está cadastrado.')
-        next_id = max((u.get('id', 0) for u in users), default=0) + 1
+        next_id = self._next_id(users)
         users.append({
             'id': next_id,
             'email': normalize_email(email),
@@ -406,7 +419,7 @@ class UserStore:
         users = self.list_users()
         if self.get_by_email(email):
             raise ValueError('Este e-mail já está cadastrado.')
-        next_id = max((u.get('id', 0) for u in users), default=0) + 1
+        next_id = self._next_id(users)
         users.append({
             'id': next_id,
             'email': normalize_email(email),

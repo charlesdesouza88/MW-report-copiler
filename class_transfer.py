@@ -6,6 +6,7 @@ import zipfile
 
 from auth import normalize_teacher_name
 from csv_import import LESSON_FIELDS, STUDENT_FIELDS
+from csv_safety import escape_rows
 from teacher_classes import (
     class_display_from_student_rows,
     count_students_in_turma,
@@ -231,7 +232,7 @@ def build_transfer_export_zip(students, lessons, registry, from_teacher, to_teac
             csv_buf = io.StringIO()
             writer = csv.DictWriter(csv_buf, fieldnames=fields, extrasaction='ignore')
             writer.writeheader()
-            writer.writerows(rows)
+            writer.writerows(escape_rows(rows))
             zf.writestr(name, csv_buf.getvalue().encode('utf-8'))
 
         readme = (
