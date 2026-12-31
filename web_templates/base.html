@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{% block title %}Dashboard{% endblock %} — Mister Wiz</title>
+<title>{% block title %}Início{% endblock %} — Mister Wiz</title>
 <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/logo-symbol.png') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/brand.css') }}">
@@ -39,7 +39,7 @@ svg.mw-icon-svg {
   aspect-ratio: 1374 / 174;
 }
 .brand-sub {
-  font-size: 10px; color: var(--purple-dk); letter-spacing: 1.4px;
+  font-size: 12px; color: var(--purple-dk); letter-spacing: 1.4px;
   margin-top: 4px; text-transform: uppercase; font-weight: 700;
 }
 .nav-link {
@@ -61,7 +61,7 @@ svg.mw-icon-svg {
 .nav-icon svg.mw-icon-svg { width: 20px; height: 20px; }
 .nav-spacer { flex: 1; }
 .nav-user {
-  padding: 12px 20px; font-size: 11px; color: var(--purple-dk);
+  padding: 12px 20px; font-size: 12px; color: var(--purple-dk);
   line-height: 1.4; border-top: 1px solid var(--hairline);
 }
 .nav-user-role { color: var(--plum); font-weight: 700; }
@@ -105,7 +105,7 @@ svg.mw-icon-svg {
   margin-left: auto; min-width: 0;
 }
 .review-month-form label {
-  font-size: 10px; font-weight: 800; color: var(--gray); text-transform: uppercase;
+  font-size: 12px; font-weight: 800; color: var(--gray); text-transform: uppercase;
   letter-spacing: 0.5px; white-space: nowrap;
 }
 .review-month-form select {
@@ -138,14 +138,14 @@ svg.mw-icon-svg {
   transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 .stat-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
-.stat-label { font-size: 10px; color: var(--gray); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+.stat-label { font-size: 12px; color: var(--gray); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
 .stat-value { font-size: 38px; font-weight: 900; color: var(--purple); line-height: 1; }
-.stat-sub { font-size: 11px; color: var(--gray); margin-top: 4px; }
+.stat-sub { font-size: 12px; color: var(--gray); margin-top: 4px; }
 .stat-grid-5 { grid-template-columns: repeat(5, 1fr); }
 a.stat-card { display: block; text-decoration: none; color: inherit; }
 .stat-card-extra.needs-action { border: 1px solid var(--gold-accent); background: linear-gradient(180deg, #FFFBEF, #fff); }
 .stat-card-extra.needs-action .stat-value { color: var(--plum); }
-.stat-alert { margin-top: 6px; font-size: 11px; font-weight: 800; color: #8A5A00; }
+.stat-alert { margin-top: 6px; font-size: 12px; font-weight: 800; color: #8A5A00; }
 @media (max-width: 1180px) { .stat-grid-5 { grid-template-columns: repeat(3, 1fr); } .stat-grid-5 .stat-card-extra { grid-column: span 2; } }
 .input-select { padding: 8px 11px; border: 1px solid var(--border); border-radius: 6px; font-family: var(--font); font-size: 13px; color: var(--text); background: var(--white); }
 .quick-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -178,8 +178,8 @@ a.stat-card { display: block; text-decoration: none; color: inherit; }
 .btn-danger { background: var(--red); color: var(--white); }
 .btn-ghost { background: transparent; color: var(--gray); border: 1px solid var(--border); }
 .btn-ghost:hover { border-color: var(--purple); color: var(--purple); opacity: 1; }
-.btn-sm { padding: 5px 11px; font-size: 11px; border-radius: 5px; }
-.btn-xs { padding: 3px 8px; font-size: 10px; border-radius: 4px; }
+.btn-sm { padding: 5px 11px; font-size: 12px; border-radius: 5px; }
+.btn-xs { padding: 3px 8px; font-size: 12px; border-radius: 4px; }
 
 /* ── Table ── */
 .table-wrap {
@@ -191,7 +191,7 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640p
 th {
   background: var(--purple); color: var(--white);
   padding: 10px 13px; text-align: left;
-  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
   white-space: nowrap;
 }
 td { padding: 9px 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
@@ -209,7 +209,7 @@ tr:hover td { background: var(--purple-lt); }
 .form-grid-2 { grid-template-columns: 1fr 1fr; }
 .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
 .form-group { display: flex; flex-direction: column; gap: 5px; }
-label { font-size: 10px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; }
+label { font-size: 12px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; }
 input[type=text], input[type=password], input[type=number], input[type=email],
 input[type=date], input[type=time], select, textarea {
   padding: 8px 11px; border: 1px solid var(--border); border-radius: 6px;
@@ -272,10 +272,10 @@ input[type="time"].input-datetime::-moz-focus-inner {
 .score-btn.active { background: var(--purple); color: var(--white); border-color: var(--purple); }
 .score-btn-clear { color: var(--gray); margin-left: 4px; }
 .score-btn-clear.active { background: var(--purple-lt); color: var(--purple-dk); border-color: var(--hairline); }
-.score-label { font-size: 11px; font-weight: 700; color: var(--text); min-width: 130px; }
+.score-label { font-size: 12px; font-weight: 700; color: var(--text); min-width: 130px; }
 
 /* ── Tags ── */
-.tag { display: inline-block; background: var(--purple); color: var(--white); border-radius: 10px; padding: 2px 8px; font-size: 10px; font-weight: 700; }
+.tag { display: inline-block; background: var(--purple); color: var(--white); border-radius: 10px; padding: 2px 8px; font-size: 12px; font-weight: 700; }
 .tag-green { background: var(--green); }
 .tag-orange { background: var(--gold-accent); color: var(--plum); }
 .tag-gray { background: var(--purple-dk); }
@@ -298,7 +298,7 @@ input[type="time"].input-datetime::-moz-focus-inner {
 .mb-24 { margin-bottom: 24px; }
 .text-gray { color: var(--gray); }
 .text-purple { color: var(--purple); font-weight: 900; }
-.font-sm { font-size: 11px; }
+.font-sm { font-size: 12px; }
 .section-title { font-size: 14px; font-weight: 900; color: var(--purple); border-left: 3px solid var(--purple); padding-left: 8px; margin-bottom: 14px; }
 
 /* ── Layout utilities ── */
@@ -320,7 +320,7 @@ input[type="time"].input-datetime::-moz-focus-inner {
   background: var(--mw-purple, #792D83); color: #fff;
   font-size: 14px; font-weight: 900; letter-spacing: 0.5px; object-fit: cover;
 }
-.student-avatar-sm { width: 30px; height: 30px; font-size: 11px; }
+.student-avatar-sm { width: 30px; height: 30px; font-size: 12px; }
 .student-card-scores { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .student-card-score {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -357,7 +357,7 @@ table td.col-actions { width: 1%; white-space: nowrap; text-align: right; vertic
   background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
 }
 .page-toolbar-label {
-  font-size: 11px; font-weight: 800; color: var(--purple); text-transform: uppercase; letter-spacing: 0.6px;
+  font-size: 12px; font-weight: 800; color: var(--purple); text-transform: uppercase; letter-spacing: 0.6px;
 }
 .page-toolbar-actions {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
@@ -414,11 +414,11 @@ table td.col-actions { width: 1%; white-space: nowrap; text-align: right; vertic
   box-shadow: 0 0 0 3px rgba(121, 45, 131, 0.18);
 }
 .filter-meta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.filter-count { font-size: 11px; font-weight: 700; color: var(--gray); white-space: nowrap; }
+.filter-count { font-size: 12px; font-weight: 700; color: var(--gray); white-space: nowrap; }
 .filter-groups { display: flex; flex-direction: column; gap: 12px; }
 .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .filter-group-label {
-  font-size: 10px; font-weight: 800; color: var(--purple); text-transform: uppercase;
+  font-size: 12px; font-weight: 800; color: var(--purple); text-transform: uppercase;
   letter-spacing: 0.6px; min-width: 72px; flex-shrink: 0;
 }
 .filter-chips .filter-chip { transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease; }
@@ -429,6 +429,8 @@ table td.col-actions { width: 1%; white-space: nowrap; text-align: right; vertic
 }
 .filter-empty-icon { font-size: 32px; color: var(--purple); opacity: 0.35; margin-bottom: 10px; }
 .filter-row-item { animation: fadeInUp 0.38s ease backwards; animation-delay: calc(var(--filter-i, 0) * 0.035s); }
+/* Table rows don't animate: on long tables the fade left rows blank while scrolling or after a resize. */
+tr.filter-row-item { animation: none; }
 tr.filter-row-item.filter-hidden { display: none; }
 .student-card-item.filter-row-item.filter-hidden,
 .lesson-card-item.filter-row-item.filter-hidden,
@@ -477,18 +479,18 @@ tr.filter-row-item.filter-hidden { display: none; }
 
 /* ── CSV template preview ── */
 .csv-preview-wrap { border: 1px solid var(--hairline); border-radius: 12px; overflow: auto; background: #fff; -webkit-overflow-scrolling: touch; }
-.csv-preview-table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 11px; }
+.csv-preview-table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 12px; }
 .csv-preview-table th,
 .csv-preview-table td { padding: 8px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; text-align: left; max-width: 220px; }
-.csv-preview-table thead th { background: var(--purple); color: #fff; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.35px; white-space: nowrap; position: sticky; top: 0; z-index: 1; }
-.csv-preview-table thead tr.section-row th { background: var(--purple-dk); font-size: 8px; letter-spacing: 0.6px; text-transform: uppercase; top: 0; }
-.csv-preview-table thead tr.label-row th { background: var(--plum); font-size: 9px; font-weight: 600; text-transform: none; letter-spacing: 0; top: 28px; }
+.csv-preview-table thead th { background: var(--purple); color: #fff; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.35px; white-space: nowrap; position: sticky; top: 0; z-index: 1; }
+.csv-preview-table thead tr.section-row th { background: var(--purple-dk); font-size: 12px; letter-spacing: 0.6px; text-transform: uppercase; top: 0; }
+.csv-preview-table thead tr.label-row th { background: var(--plum); font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; top: 28px; }
 .csv-preview-table tbody tr:nth-child(even) td { background: var(--purple-lt); }
 .csv-preview-table tbody td { color: var(--text); line-height: 1.45; }
 .csv-preview-table tbody td.score-cell { text-align: center; font-weight: 900; color: var(--purple); min-width: 36px; }
 .csv-preview-table tbody td.text-cell { min-width: 160px; white-space: normal; }
 .csv-preview-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.csv-preview-legend span { font-size: 10px; font-weight: 700; color: var(--purple); background: var(--purple-lt); border-radius: 999px; padding: 4px 10px; }
+.csv-preview-legend span { font-size: 12px; font-weight: 700; color: var(--purple); background: var(--purple-lt); border-radius: 999px; padding: 4px 10px; }
 
 /* ── Mobile shell ── */
 .menu-toggle {
@@ -628,7 +630,9 @@ body.nav-open .nav-backdrop { display: block; }
   .page-toolbar-actions .btn,
   .page-toolbar-actions form { width: 100%; }
   .page-toolbar-actions form .btn { flex: 1; }
-  .student-card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  /* Editar is the main action; Excluir stays reachable but smaller and outlined. */
+  .student-card-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; width: 100%; }
+  .student-card-actions .btn-danger { background: #fff; color: var(--red); border: 1px solid #F0B8B7; padding-left: 14px; padding-right: 14px; }
   .student-card-actions > .btn,
   .student-card-actions form { margin: 0; min-width: 0; width: 100%; }
   .student-card-actions form { display: flex; }
@@ -691,7 +695,7 @@ body { background: var(--page-bg); }
 .brand-wordmark { max-width: 170px; }
 .brand-sub { color: rgba(255, 255, 255, 0.65); }
 .nav-group {
-  font-size: 10px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase;
+  font-size: 12px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase;
   color: rgba(255, 255, 255, 0.55); padding: 14px 12px 6px;
 }
 .nav-link {
@@ -714,7 +718,7 @@ body { background: var(--page-bg); }
   display: inline-flex; align-items: center; justify-content: center;
   background: rgba(255, 255, 255, 0.22); font-weight: 700; font-size: 13px;
 }
-.nav-user-text { min-width: 0; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+.nav-user-text { min-width: 0; font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
 .nav-user-role { color: rgba(255, 255, 255, 0.7); font-weight: 700; }
 .nav-logout { border-top: none; color: rgba(255, 255, 255, 0.8); }
 .nav-logout:hover { color: #fff; background: rgba(226, 75, 74, 0.35); }
@@ -799,7 +803,7 @@ input, select, textarea { border-radius: 10px; }
   </div>
   <div class="nav-group">Menu</div>
   <a href="{{ url_with_month('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
-    <span class="nav-icon">{{ icon('house', 20) }}</span> Dashboard
+    <span class="nav-icon">{{ icon('house', 20) }}</span> Início
   </a>
   <a href="{{ url_with_month('students') }}" class="nav-link {% if 'student' in request.endpoint and request.endpoint != 'student_transfer_page' %}active{% endif %}">
     <span class="nav-icon">{{ icon('users', 20) }}</span> Alunos
@@ -811,7 +815,7 @@ input, select, textarea { border-radius: 10px; }
     <span class="nav-icon">{{ icon('clock', 20) }}</span> Reforço / Reposição
   </a>
   <a href="{{ url_with_month('upload') }}" class="nav-link {% if request.endpoint in ('upload', 'delete_csv') %}active{% endif %}">
-    <span class="nav-icon">{{ icon('upload', 20) }}</span> Upload CSV
+    <span class="nav-icon">{{ icon('upload', 20) }}</span> Importar CSV
   </a>
   <a href="{{ url_with_month('reports') }}" class="nav-link {% if request.endpoint in ('reports','preview') %}active{% endif %}">
     <span class="nav-icon">{{ icon('clipboard-check', 20) }}</span> Relatórios
@@ -819,7 +823,7 @@ input, select, textarea { border-radius: 10px; }
   {% if can_access_chat %}
   <a href="{{ url_for('chat_room') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('chat_') %}active{% endif %}">
     <span class="nav-icon">{{ icon('message-circle', 20) }}</span> Chat
-    {% if chat_open_bugs %}<span style="margin-left:auto;font-size:10px;background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-weight:800;">{{ chat_open_bugs }}</span>{% endif %}
+    {% if chat_open_bugs %}<span style="margin-left:auto;font-size:12px;background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-weight:800;">{{ chat_open_bugs }}</span>{% endif %}
   </a>
   {% endif %}
   {% if current_user %}

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% from '_macros/icons.html' import icon %}
-{% block title %}Dashboard{% endblock %}
-{% block page_title %}Dashboard{% endblock %}
+{% block title %}Início{% endblock %}
+{% block page_title %}Início{% endblock %}
 
 {% block topbar_actions %}{% endblock %}
 
@@ -31,16 +31,12 @@
 {# Storage status is operational detail for admins; teachers only see their own data. #}
 {% if can_manage_teachers %}
 {% if db_status.configured %}
-<div class="alert {% if db_status.connected %}alert-success{% else %}alert-warning{% endif %}" style="margin-bottom:16px;">
-  {% if db_status.connected %}
-  ✓ Banco de dados: {{ db_status.message }}
-  {% if db_status.student_rows is defined %}
-  ({{ db_status.student_rows }} alunos, {{ db_status.lesson_rows }} aulas)
-  {% endif %}
-  {% else %}
-  ⚠ {{ db_status.message }}
-  {% endif %}
+{# Only speak up when something is wrong: a working database needs no line. #}
+{% if not db_status.connected %}
+<div class="alert alert-warning" role="alert" style="margin-bottom:16px;">
+  ⚠ Banco de dados indisponível no momento. O que for salvo agora pode não ficar gravado; tente de novo em alguns minutos.
 </div>
+{% endif %}
 {% else %}
 <div class="alert alert-info" style="margin-bottom:16px;">
   ℹ Modo CSV — para persistência em produção, defina <code>DATABASE_URL</code> no Railway.
@@ -92,7 +88,7 @@
     <div class="section-title" style="margin-bottom:14px">Ações rápidas</div>
     <div class="quick-actions-grid">
       {% if can_manage_teachers %}
-      <a href="{{ url_for('upload') }}" class="btn btn-outline quick-action-btn">{{ icon('upload', 16) }} Upload CSV</a>
+      <a href="{{ url_for('upload') }}" class="btn btn-outline quick-action-btn">{{ icon('upload', 16) }} Importar CSV</a>
       {% endif %}
       <a href="{{ url_with_month('students') }}" class="btn btn-outline quick-action-btn">{{ icon('users', 16) }} Alunos</a>
       <a href="{{ url_with_month('lessons') }}" class="btn btn-outline quick-action-btn">{{ icon('presentation', 16) }} Aulas</a>
@@ -117,23 +113,23 @@
     <div class="alert alert-success" style="margin-bottom:12px;">✓ {{ turma_flash_ok }}</div>
     {% endif %}
     {% if turma_flash_error %}
-    <div class="alert" style="margin-bottom:12px;background:#FADBD8;color:#E24B4A;">✕ {{ turma_flash_error }}</div>
+    <div class="alert" style="margin-bottom:12px;background:#FADBD8;color:#B3261E;">✕ {{ turma_flash_error }}</div>
     {% endif %}
 
     {% if is_teacher %}
     <p class="font-sm text-gray" style="margin:0 0 12px;">
-      Crie a turma aqui no Dashboard. Depois, em <strong>+ Novo aluno</strong>, escolha a turma e o livro/nível de cada aluno.
+      Crie a turma aqui, na página Início. Depois, em <strong>+ Novo aluno</strong>, escolha a turma e o livro/nível de cada aluno.
     </p>
     <form method="post" action="{{ url_for('turma_create') }}" style="padding:14px;background:#F9F5FA;border-radius:8px;margin-bottom:16px;">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="form-grid form-grid-2" style="gap:12px;">
         <div class="form-group" style="grid-column:1/-1;">
-          <label>Nome da turma *</label>
-          <input type="text" name="turma_display" required placeholder="ex: Turma Kids manhã">
+          <label for="fld-dash-turma_display-1">Nome da turma *</label>
+          <input type="text" name="turma_display" required placeholder="ex: Turma Kids manhã" id="fld-dash-turma_display-1">
         </div>
         <div class="form-group">
-          <label>1º dia da semana *</label>
-          <select name="class_weekday_1" required>
+          <label for="fld-dash-class_weekday_1-2">1º dia da semana *</label>
+          <select name="class_weekday_1" required id="fld-dash-class_weekday_1-2">
             <option value="">— Selecione —</option>
             {% for d in weekday_choices %}
             <option value="{{ d }}">{{ d }}</option>
@@ -141,8 +137,8 @@
           </select>
         </div>
         <div class="form-group">
-          <label>2º dia da semana *</label>
-          <select name="class_weekday_2" required>
+          <label for="fld-dash-class_weekday_2-3">2º dia da semana *</label>
+          <select name="class_weekday_2" required id="fld-dash-class_weekday_2-3">
             <option value="">— Selecione —</option>
             {% for d in weekday_choices %}
             <option value="{{ d }}">{{ d }}</option>
@@ -150,12 +146,12 @@
           </select>
         </div>
         <div class="form-group">
-          <label>Início *</label>
-          <input type="time" name="turma_time_start" class="input-datetime" step="900" required aria-label="Horário de início da turma">
+          <label for="fld-dash-turma_time_start-4">Início *</label>
+          <input type="time" name="turma_time_start" class="input-datetime" step="900" required aria-label="Horário de início da turma" id="fld-dash-turma_time_start-4">
         </div>
         <div class="form-group">
-          <label>Término *</label>
-          <input type="time" name="turma_time_end" class="input-datetime" step="900" required aria-label="Horário de término da turma">
+          <label for="fld-dash-turma_time_end-5">Término *</label>
+          <input type="time" name="turma_time_end" class="input-datetime" step="900" required aria-label="Horário de término da turma" id="fld-dash-turma_time_end-5">
         </div>
       </div>
       <button type="submit" class="btn btn-primary" style="margin-top:12px;">+ Criar turma</button>
@@ -197,8 +193,8 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="form-grid form-grid-2" style="gap:12px;">
         <div class="form-group" style="grid-column:1/-1;">
-          <label>Professor *</label>
-          <select name="teacher" required>
+          <label for="fld-dash-teacher-6">Professor *</label>
+          <select name="teacher" required id="fld-dash-teacher-6">
             <option value="">— Selecione —</option>
             {% for name in teacher_names %}
             <option value="{{ name }}">{{ name }}</option>
@@ -206,12 +202,12 @@
           </select>
         </div>
         <div class="form-group" style="grid-column:1/-1;">
-          <label>Nome da turma *</label>
-          <input type="text" name="turma_display" required placeholder="ex: Turma Kids manhã">
+          <label for="fld-dash-turma_display-7">Nome da turma *</label>
+          <input type="text" name="turma_display" required placeholder="ex: Turma Kids manhã" id="fld-dash-turma_display-7">
         </div>
         <div class="form-group">
-          <label>1º dia da semana *</label>
-          <select name="class_weekday_1" required>
+          <label for="fld-dash-class_weekday_1-8">1º dia da semana *</label>
+          <select name="class_weekday_1" required id="fld-dash-class_weekday_1-8">
             <option value="">— Selecione —</option>
             {% for d in weekday_choices %}
             <option value="{{ d }}">{{ d }}</option>
@@ -219,8 +215,8 @@
           </select>
         </div>
         <div class="form-group">
-          <label>2º dia da semana *</label>
-          <select name="class_weekday_2" required>
+          <label for="fld-dash-class_weekday_2-9">2º dia da semana *</label>
+          <select name="class_weekday_2" required id="fld-dash-class_weekday_2-9">
             <option value="">— Selecione —</option>
             {% for d in weekday_choices %}
             <option value="{{ d }}">{{ d }}</option>
@@ -228,12 +224,12 @@
           </select>
         </div>
         <div class="form-group">
-          <label>Início *</label>
-          <input type="time" name="turma_time_start" class="input-datetime" step="900" required aria-label="Horário de início da turma">
+          <label for="fld-dash-turma_time_start-10">Início *</label>
+          <input type="time" name="turma_time_start" class="input-datetime" step="900" required aria-label="Horário de início da turma" id="fld-dash-turma_time_start-10">
         </div>
         <div class="form-group">
-          <label>Término *</label>
-          <input type="time" name="turma_time_end" class="input-datetime" step="900" required aria-label="Horário de término da turma">
+          <label for="fld-dash-turma_time_end-11">Término *</label>
+          <input type="time" name="turma_time_end" class="input-datetime" step="900" required aria-label="Horário de término da turma" id="fld-dash-turma_time_end-11">
         </div>
       </div>
       <button type="submit" class="btn btn-primary" style="margin-top:12px;">+ Criar turma</button>

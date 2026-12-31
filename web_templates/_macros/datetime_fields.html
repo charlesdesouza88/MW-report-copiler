@@ -1,6 +1,6 @@
 {% macro date_picker(value, label, field_name='date_picker') %}
 <div class="form-group">
-  <label>{{ label }}</label>
+  <label for="{{ field_name }}-field">{{ label }}</label>
   <input type="text"
          name="{{ field_name }}"
          class="input-datetime input-date-br"
@@ -11,19 +11,19 @@
          inputmode="numeric"
          lang="pt-BR"
          autocomplete="off"
-         aria-label="{{ label }} (dia/mês/ano)">
+         aria-label="{{ label }} (dia/mês/ano)" id="{{ field_name }}-field">
   <p class="font-sm text-gray" style="margin-top:4px;">Formato brasileiro: dia/mês/ano</p>
 </div>
 {% endmacro %}
 
 {% macro time_picker(value, label, field_name='horario') %}
 <div class="form-group">
-  <label>{{ label }}</label>
+  <label for="{{ field_name }}-field">{{ label }}</label>
   <input type="time"
          name="{{ field_name }}"
          class="input-datetime"
          value="{{ storage_time_to_input(value) }}"
          step="900"
-         aria-label="{{ label }}">
+         aria-label="{{ label }}" id="{{ field_name }}-field">
 </div>
 {% endmacro %}

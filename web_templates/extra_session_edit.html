@@ -14,28 +14,28 @@
   {% if not is_new %}{{ identity_fields(identity_row or session, EXTRA_SESSION_IDENTITY) }}{% endif %}
 
   {% if form_error %}
-  <div class="alert" role="alert" style="background:#FADBD8; color:#E24B4A; border:1px solid #F1948A;">✕ &nbsp;{{ form_error }}</div>
+  <div class="alert" role="alert" style="background:#FADBD8; color:#B3261E; border:1px solid #F1948A;">✕ &nbsp;{{ form_error }}</div>
   {% endif %}
 
   <div class="form-section">
     <div class="form-section-title">Aluno e professor</div>
     <div class="form-grid form-grid-2">
       <div class="form-group" style="grid-column: 1 / -1;">
-        <label>{{ field_labels.student_name }} *</label>
+        <label for="fld-atend-student_name-1">{{ field_labels.student_name }} *</label>
         <input type="text" name="student_name" value="{{ session.student_name or '' }}" required
-               placeholder="Ex.: Maria Silva (Comet - A)">
+               placeholder="Ex.: Maria Silva (Comet - A)" id="fld-atend-student_name-1">
         <p class="font-sm text-gray" style="margin-top:6px;">Turma entre parênteses é detectada automaticamente.</p>
       </div>
       <div class="form-group">
-        <label>{{ field_labels.turma }}</label>
-        <input type="text" name="turma" value="{{ session.turma or '' }}" placeholder="Comet - A">
+        <label for="fld-atend-turma-2">{{ field_labels.turma }}</label>
+        <input type="text" name="turma" value="{{ session.turma or '' }}" placeholder="Comet - A" id="fld-atend-turma-2">
       </div>
       <div class="form-group">
-        <label>{{ field_labels.teacher }}</label>
+        <label for="fld-atend-campo-3">{{ field_labels.teacher }}</label>
         {% if current_user and current_user.role == 'teacher' %}
-        <input type="text" value="{{ session.teacher or '' }}" readonly style="background:#f4f4f4;">
+        <input type="text" value="{{ session.teacher or '' }}" readonly style="background:#f4f4f4;" id="fld-atend-campo-3">
         {% else %}
-        <input type="text" name="teacher" value="{{ session.teacher or '' }}" list="teacher-names" placeholder="Amanda">
+        <input type="text" name="teacher" value="{{ session.teacher or '' }}" list="teacher-names" placeholder="Amanda" id="fld-atend-campo-3">
         <datalist id="teacher-names">
           {% for name in teacher_names %}
           <option value="{{ name }}">
@@ -50,11 +50,11 @@
     <div class="form-section-title">Agendamento</div>
     <div class="form-grid form-grid-2">
       <div class="form-group" style="grid-column: 1 / -1;">
-        <label>{{ field_labels.assigned_teacher }}</label>
+        <label for="fld-atend-campo-4">{{ field_labels.assigned_teacher }}</label>
         {% if current_user and current_user.role == 'teacher' %}
-        <input type="text" value="{{ session.assigned_teacher or 'A coordenação define' }}" readonly style="background:#f4f4f4;">
+        <input type="text" value="{{ session.assigned_teacher or 'A coordenação define' }}" readonly style="background:#f4f4f4;" id="fld-atend-campo-4">
         {% else %}
-        <select name="assigned_teacher">
+        <select name="assigned_teacher" id="fld-atend-campo-4">
           <option value="" {% if not session.assigned_teacher %}selected{% endif %}>— O professor do aluno —</option>
           {% for name in teacher_names %}
           <option value="{{ name }}" {% if name == session.assigned_teacher %}selected{% endif %}>{{ name }}</option>
@@ -63,19 +63,19 @@
         {% endif %}
       </div>
       <div class="form-group">
-        <label>{{ field_labels.session_type }}</label>
-        <select name="session_type">
+        <label for="fld-atend-session_type-5">{{ field_labels.session_type }}</label>
+        <select name="session_type" id="fld-atend-session_type-5">
           {% for choice in session_type_choices %}
           <option value="{{ choice }}" {% if session.session_type == choice %}selected{% endif %}>{{ choice }}</option>
           {% endfor %}
         </select>
       </div>
       <div class="form-group">
-        <label>{{ field_labels.turno }}</label>
+        <label for="fld-atend-campo-6">{{ field_labels.turno }}</label>
         {% if current_user and current_user.role == 'teacher' %}
-        <input type="text" value="{{ session.turno or '—' }}" readonly style="background:#f4f4f4;">
+        <input type="text" value="{{ session.turno or '—' }}" readonly style="background:#f4f4f4;" id="fld-atend-campo-6">
         {% else %}
-        <select name="turno">
+        <select name="turno" id="fld-atend-campo-6">
           <option value="" {% if not session.turno %}selected{% endif %}>—</option>
           <option value="Manhã" {% if session.turno == 'Manhã' %}selected{% endif %}>Manhã</option>
           <option value="Tarde" {% if session.turno == 'Tarde' %}selected{% endif %}>Tarde</option>
@@ -84,15 +84,15 @@
       </div>
       {% if current_user and current_user.role == 'teacher' %}
       <div class="form-group">
-        <label>{{ field_labels.date }}</label>
-        <input type="text" value="{{ session.date or 'A coordenação define' }}" readonly style="background:#f4f4f4;">
+        <label for="fld-atend-campo-7">{{ field_labels.date }}</label>
+        <input type="text" value="{{ session.date or 'A coordenação define' }}" readonly style="background:#f4f4f4;" id="fld-atend-campo-7">
         {% if likely_swapped_date(session, review_semester) %}
         <p class="font-sm" style="margin-top:6px; color:#8A5A00;">O dia e o mês desta data parecem trocados. Avise a coordenação o dia em que a aula aconteceu para corrigir.</p>
         {% endif %}
       </div>
       <div class="form-group">
-        <label>{{ field_labels.horario }}</label>
-        <input type="text" value="{{ session.horario or '—' }}" readonly style="background:#f4f4f4;">
+        <label for="fld-atend-campo-8">{{ field_labels.horario }}</label>
+        <input type="text" value="{{ session.horario or '—' }}" readonly style="background:#f4f4f4;" id="fld-atend-campo-8">
       </div>
       {% else %}
       {% set swapped = likely_swapped_date(identity_row or session, review_semester) %}
@@ -111,43 +111,43 @@
   <div class="form-section">
     <div class="form-section-title">Conteúdo e acompanhamento</div>
     <div class="form-group" style="margin-bottom:14px;">
-      <label>{{ field_labels.motivo }}</label>
-      <textarea name="motivo" rows="2" placeholder="Por que o aluno precisa desta aula e o que trabalhar" style="width:100%; padding:10px 12px; border:1px solid #E2E2E2; border-radius:8px;">{{ session.motivo or '' }}</textarea>
+      <label for="fld-atend-motivo-9">{{ field_labels.motivo }}</label>
+      <textarea name="motivo" rows="2" placeholder="Por que o aluno precisa desta aula e o que trabalhar" style="width:100%; padding:10px 12px; border:1px solid #E2E2E2; border-radius:8px;" id="fld-atend-motivo-9">{{ session.motivo or '' }}</textarea>
     </div>
     <div class="form-group" style="margin-bottom:14px;">
-      <label>{{ field_labels.assuntos }}</label>
-      <input type="text" name="assuntos" value="{{ session.assuntos or '' }}" placeholder="Reforço - Reposição até a lição 12">
+      <label for="fld-atend-assuntos-10">{{ field_labels.assuntos }}</label>
+      <input type="text" name="assuntos" value="{{ session.assuntos or '' }}" placeholder="Reforço - Reposição até a lição 12" id="fld-atend-assuntos-10">
     </div>
     <div class="form-group" style="margin-bottom:14px;">
-      <label>{{ field_labels.observacao }}</label>
-      <textarea name="observacao" rows="3" style="width:100%; padding:10px 12px; border:1px solid #E2E2E2; border-radius:8px;">{{ '' if session.observacao == auto_aula_extra_marker else (session.observacao or '') }}</textarea>
+      <label for="fld-atend-observacao-11">{{ field_labels.observacao }}</label>
+      <textarea name="observacao" rows="3" style="width:100%; padding:10px 12px; border:1px solid #E2E2E2; border-radius:8px;" id="fld-atend-observacao-11">{{ '' if session.observacao == auto_aula_extra_marker else (session.observacao or '') }}</textarea>
     </div>
     <div class="form-grid form-grid-3">
       <div class="form-group">
-        <label>{{ field_labels.contatado }}</label>
-        <select name="contatado">
+        <label for="fld-atend-contatado-12">{{ field_labels.contatado }}</label>
+        <select name="contatado" id="fld-atend-contatado-12">
           <option value="" {% if not session.contatado %}selected{% endif %}>—</option>
           <option value="OK" {% if is_status_ok(session.contatado) %}selected{% endif %}>OK</option>
         </select>
       </div>
       <div class="form-group">
-        <label>{{ field_labels.marcado }}</label>
+        <label for="fld-atend-campo-13">{{ field_labels.marcado }}</label>
         {% if current_user and current_user.role == 'teacher' %}
-        <input type="text" value="{{ 'OK' if is_status_ok(session.marcado) else '—' }}" readonly style="background:#f4f4f4;">
+        <input type="text" value="{{ 'OK' if is_status_ok(session.marcado) else '—' }}" readonly style="background:#f4f4f4;" id="fld-atend-campo-13">
         {% else %}
-        <select name="marcado">
+        <select name="marcado" id="fld-atend-campo-13">
           <option value="" {% if not session.marcado %}selected{% endif %}>—</option>
           <option value="OK" {% if is_status_ok(session.marcado) %}selected{% endif %}>OK</option>
         </select>
         {% endif %}
       </div>
       <div class="form-group">
-        <label>{{ field_labels.realizado }}</label>
+        <label for="fld-atend-campo-14">{{ field_labels.realizado }}</label>
         {% if current_user and current_user.role == 'teacher' %}
-        <input type="text" value="{% if is_status_ok(session.realizado) %}OK{% elif session.realizado == 'NÃO' %}NÃO / Faltou{% else %}—{% endif %}" readonly style="background:#f4f4f4;">
+        <input type="text" value="{% if is_status_ok(session.realizado) %}OK{% elif session.realizado == 'NÃO' %}NÃO / Faltou{% else %}—{% endif %}" readonly style="background:#f4f4f4;" id="fld-atend-campo-14">
         <p class="font-sm text-gray" style="margin-top:6px;">Use Registrar resultado na lista de atendimentos.</p>
         {% else %}
-        <select name="realizado">
+        <select name="realizado" id="fld-atend-campo-14">
           <option value="" {% if not session.realizado %}selected{% endif %}>—</option>
           <option value="OK" {% if is_status_ok(session.realizado) %}selected{% endif %}>OK</option>
           <option value="NÃO" {% if session.realizado == 'NÃO' %}selected{% endif %}>NÃO / Faltou</option>

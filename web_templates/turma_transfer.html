@@ -17,7 +17,7 @@
 <div class="alert alert-success" style="background:#D5F5E3;border:1px solid #82E0AA;color:#2C7A3F;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px;">{{ msg }}</div>
 {% endfor %}
 {% for err in errors %}
-<div class="alert alert-error" style="background:#FADBD8;border:1px solid #F1948A;color:#E24B4A;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px;">{{ err }}</div>
+<div class="alert alert-error" style="background:#FADBD8;border:1px solid #F1948A;color:#B3261E;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px;">{{ err }}</div>
 {% endfor %}
 
 <div class="card" style="margin-bottom:20px;">
@@ -25,8 +25,8 @@
   <form method="get" action="{{ url_for('turma_transfer') }}" id="transfer-select-form">
     <div class="layout-2col" style="gap:16px;">
       <div class="form-group">
-        <label style="display:block;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">Professor atual</label>
-        <select name="from_teacher" required class="transfer-select" style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;">
+        <label for="fld-tturma-from_teacher-1" style="display:block;font-size:12px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">Professor atual</label>
+        <select name="from_teacher" required class="transfer-select" style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;" id="fld-tturma-from_teacher-1">
           <option value="">— Selecione —</option>
           {% for name in teacher_names %}
           <option value="{{ name }}" {% if name == from_teacher %}selected{% endif %}>{{ name }}</option>
@@ -34,8 +34,8 @@
         </select>
       </div>
       <div class="form-group">
-        <label style="display:block;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">Turma</label>
-        <select name="turma" required style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;" {% if not from_teacher %}disabled{% endif %}>
+        <label for="fld-tturma-turma-2" style="display:block;font-size:12px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">Turma</label>
+        <select name="turma" required style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;" {% if not from_teacher %}disabled{% endif %} id="fld-tturma-turma-2">
           <option value="">— Selecione —</option>
           {% for opt in turma_options %}
           <option value="{{ opt.turma }}" {% if opt.turma == turma %}selected{% endif %}>
@@ -45,8 +45,8 @@
         </select>
       </div>
       <div class="form-group">
-        <label style="display:block;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">Novo professor</label>
-        <select name="to_teacher" required class="transfer-select" style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;">
+        <label for="fld-tturma-to_teacher-3" style="display:block;font-size:12px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">Novo professor</label>
+        <select name="to_teacher" required class="transfer-select" style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;" id="fld-tturma-to_teacher-3">
           <option value="">— Selecione —</option>
           {% for name in teacher_names %}
           {% if name != from_teacher %}

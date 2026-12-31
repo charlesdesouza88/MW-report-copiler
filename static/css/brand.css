@@ -40,7 +40,7 @@
   --gold: #EFD27E;
   --gold-accent: #EBB22E;
   --green: #2C7A3F;
-  --red: #E24B4A;
+  --red: #B3261E;  /* 6.5:1 on white, 5.2:1 on the pink error box (was #E24B4A, 3.9:1) */
   --soft: #F9F5FA;
   --hairline: #D9C7E0;
   --border: #D9C7E0;

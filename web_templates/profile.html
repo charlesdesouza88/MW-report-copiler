@@ -7,7 +7,7 @@
 <div class="alert alert-success">✓ &nbsp;{{ profile_flash_ok }}</div>
 {% endif %}
 {% if form_error %}
-<div class="alert" style="background:#FADBD8;color:#E24B4A;border:1px solid #F1948A;">✕ &nbsp;{{ form_error }}</div>
+<div class="alert" style="background:#FADBD8;color:#B3261E;border:1px solid #F1948A;">✕ &nbsp;{{ form_error }}</div>
 {% endif %}
 
 <div class="profile-layout">
@@ -129,13 +129,13 @@
   display:flex; flex-direction:column; gap:2px; margin-bottom:10px; font-size:13px;
 }
 .profile-contacts span {
-  font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:var(--gray);
+  font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:var(--gray);
 }
 .profile-contacts a { color:var(--purple); text-decoration:none; font-weight:600; }
 .profile-form-card { padding:22px; }
 .profile-form .form-group { margin-bottom:14px; }
 .profile-form label {
-  display:block; font-size:10px; font-weight:800; color:var(--gray);
+  display:block; font-size:12px; font-weight:800; color:var(--gray);
   text-transform:uppercase; letter-spacing:0.4px; margin-bottom:6px;
 }
 .profile-form input[type="text"],
@@ -145,7 +145,7 @@
   width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font:inherit;
 }
 .profile-form textarea { resize:vertical; min-height:96px; }
-.field-hint { font-size:11px; color:#888; margin-top:6px; }
+.field-hint { font-size:12px; color:#888; margin-top:6px; }
 .clear-photo { display:inline-flex; align-items:center; gap:8px; margin-top:10px; cursor:pointer; text-transform:none; font-weight:600; color:#666; }
 .form-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 @media (max-width: 800px) {

@@ -29,14 +29,14 @@
   max-width: 420px;
 }
 .user-contact-box label {
-  font-size:10px; font-weight:700; color:#666; text-transform:uppercase;
+  font-size:12px; font-weight:700; color:#666; text-transform:uppercase;
 }
 .user-contact-box textarea {
   width:100%; min-height:64px; padding:8px; border:1px solid #DDD;
   border-radius:6px; font:inherit; resize:vertical;
 }
 .user-contact-actions { display:flex; flex-wrap:wrap; gap:8px; }
-.user-contact-hint { font-size:11px; color:#888; margin:0; }
+.user-contact-hint { font-size:12px; color:#888; margin:0; }
 .login-history-table { width:100%; border-collapse:collapse; font-size:13px; }
 .login-history-table th, .login-history-table td {
   padding:10px 8px; border-bottom:1px solid var(--hairline); text-align:left;
@@ -45,7 +45,7 @@
   background: var(--purple);
   color: var(--white);
   border-bottom: none;
-  font-size:10px; font-weight:700; text-transform:uppercase;
+  font-size:12px; font-weight:700; text-transform:uppercase;
   letter-spacing:0.4px;
 }
 .user-row-actions {
@@ -81,7 +81,7 @@
 }
 .user-toggle::before {
   content: '▸';
-  font-size: 11px;
+  font-size: 12px;
   width: 0.8em;
   text-align: center;
 }
@@ -142,7 +142,7 @@
 <div class="alert alert-success" style="background:#D5F5E3;border:1px solid #82E0AA;color:#2C7A3F;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px;">{{ msg }}</div>
 {% endfor %}
 {% for err in errors %}
-<div class="alert alert-error" style="background:#FADBD8;border:1px solid #F1948A;color:#E24B4A;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px;">{{ err }}</div>
+<div class="alert alert-error" style="background:#FADBD8;border:1px solid #F1948A;color:#B3261E;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px;">{{ err }}</div>
 {% endfor %}
 
 <div class="layout-2col mb-24">
@@ -152,22 +152,22 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="action" value="create_teacher">
       <div class="form-group" style="margin-bottom:12px;">
-        <label style="display:block;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">E-mail</label>
-        <input type="email" name="email" required style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;">
+        <label for="fld-user-email-1" style="display:block;font-size:12px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">E-mail</label>
+        <input type="email" name="email" required style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;" id="fld-user-email-1">
       </div>
       <div class="form-group" style="margin-bottom:12px;">
-        <label style="display:block;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">Senha</label>
-        <input type="password" name="password" required minlength="8" style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;">
+        <label for="fld-user-password-2" style="display:block;font-size:12px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">Senha</label>
+        <input type="password" name="password" required minlength="8" style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;" id="fld-user-password-2">
       </div>
       <div class="form-group" style="margin-bottom:14px;">
-        <label style="display:block;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">Nome do professor (nos CSV)</label>
-        <input type="text" name="teacher_name" required list="teacher-names" placeholder="Ex.: Chuck" style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;">
+        <label for="fld-user-teacher_name-3" style="display:block;font-size:12px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">Nome do professor (nos CSV)</label>
+        <input type="text" name="teacher_name" required list="teacher-names" placeholder="Ex.: Chuck" style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;" id="fld-user-teacher_name-3">
         <datalist id="teacher-names">
           {% for name in teacher_names %}
           <option value="{{ name }}">
           {% endfor %}
         </datalist>
-        <p style="font-size:11px;color:#888;margin-top:6px;">Deve coincidir com a coluna <code>teacher</code> nos dados dos alunos.</p>
+        <p style="font-size:12px;color:#888;margin-top:6px;">Deve coincidir com a coluna <code>teacher</code> nos dados dos alunos.</p>
       </div>
       <button type="submit" class="btn btn-primary">Criar conta de professor</button>
     </form>
@@ -180,16 +180,16 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="action" value="create_admin">
       <div class="form-group" style="margin-bottom:12px;">
-        <label style="display:block;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">E-mail</label>
-        <input type="email" name="email" required style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;">
+        <label for="fld-user-email-4" style="display:block;font-size:12px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">E-mail</label>
+        <input type="email" name="email" required style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;" id="fld-user-email-4">
       </div>
       <div class="form-group" style="margin-bottom:12px;">
-        <label style="display:block;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">Senha</label>
-        <input type="password" name="password" required minlength="8" style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;">
+        <label for="fld-user-password-5" style="display:block;font-size:12px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">Senha</label>
+        <input type="password" name="password" required minlength="8" style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;" id="fld-user-password-5">
       </div>
       <div class="form-group" style="margin-bottom:14px;">
-        <label style="display:block;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">Papel</label>
-        <select name="role" style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;">
+        <label for="fld-user-role-6" style="display:block;font-size:12px;font-weight:700;color:#666;text-transform:uppercase;margin-bottom:6px;">Papel</label>
+        <select name="role" style="width:100%;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;" id="fld-user-role-6">
           <option value="admin">Admin</option>
           <option value="superadmin">Superadmin</option>
         </select>
@@ -322,7 +322,7 @@
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="user_id" value="{{ u.id }}">
-                <button type="submit" class="btn btn-sm" style="color:#E24B4A;border-color:#F1948A;">Remover</button>
+                <button type="submit" class="btn btn-sm" style="color:#B3261E;border-color:#F1948A;">Remover</button>
               </form>
               {% endif %}
             </div>
