@@ -319,7 +319,7 @@ On the **web service**, set:
 | `SECRET_KEY` | Yes | Long random string for Flask sessions |
 | `DATABASE_URL` | Recommended | From a Railway PostgreSQL service |
 | `DATA_DIR` | Optional | Path on a mounted volume for CSV files |
-| `OUT_DIR` | Recommended | Path on a mounted volume for generated reports. Without one, report files are cleared on every deploy and must be regenerated |
+| `OUT_DIR` | Optional | Path for generated reports. With `DATABASE_URL` set, reports are also kept in the database and written back here after a deploy |
 | `MAX_UPLOAD_MB` | Optional | Upload size limit for CSVs and photos (default `5`) |
 | `WEB_CONCURRENCY` | Optional | gunicorn worker count (default `4`) |
 | `RATELIMIT_STORAGE_URI` | Optional | Flask-Limiter storage. Default `memory://` is per-worker. In production set a shared Redis URL (for example `redis://...`) so four gunicorn workers share one login counter |
@@ -338,8 +338,10 @@ With `DATABASE_URL` set, uploads and student edits persist in the database.
 Month-to-month trends (report snapshots) and the student transfer history are stored
 in the database too, so they survive redeploys. If `student_snapshots.json` or
 `student_transfers.json` exist in `DATA_DIR` from before, they are imported once on
-first use. Generated report files still live in `OUT_DIR`; without a volume they are
-cleared on redeploy and one click on **Gerar relatórios** rebuilds them from the database.
+first use. Generated report files live in `OUT_DIR`, and each generation also keeps a copy
+in the database (table `generated_reports`). Without a volume, `OUT_DIR` is empty after a
+redeploy, so on startup the app writes the kept reports back. Reports generated before this
+copy existed must be generated once more with **Gerar relatórios**.
 
 ### Backups and restore points
 

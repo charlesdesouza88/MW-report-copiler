@@ -306,6 +306,20 @@ def _utcnow():
     return datetime.now(timezone.utc)
 
 
+class GeneratedReportRow(Base):
+    """One generated HTML report, kept so the files survive a redeploy.
+
+    Reports are written to OUT_DIR, which is wiped on every Railway deploy unless a volume is
+    mounted. The database copy puts them back on startup. Not a versioned store: reports are
+    rebuilt from data on demand, so they get no restore points."""
+
+    __tablename__ = "generated_reports"
+
+    filename: Mapped[str] = mapped_column(Text, primary_key=True)
+    html: Mapped[str] = mapped_column(Text, nullable=False)
+    saved_at: Mapped[str] = mapped_column(Text, nullable=False)  # ISO 8601, UTC
+
+
 class UserRow(Base):
     __tablename__ = "users"
 
@@ -672,6 +686,29 @@ class DatabaseStore:
             for store_name, rows in plan:
                 self._replace_rows_in(session, self._model_for_store(store_name), rows)
         return [(store_name, len(rows)) for store_name, rows in plan]
+
+    def save_generated_reports(self, reports):
+        """Insert or replace generated reports, given as {filename: html}."""
+        if not reports:
+            return 0
+        saved_at = _utcnow().isoformat()
+        with self.session() as session:
+            for filename, html in reports.items():
+                row = session.get(GeneratedReportRow, filename)
+                if row is None:
+                    session.add(GeneratedReportRow(filename=filename, html=html, saved_at=saved_at))
+                elif row.html != html:
+                    row.html = html
+                    row.saved_at = saved_at
+        return len(reports)
+
+    def load_generated_reports(self):
+        """Every kept report as {filename: html}."""
+        with self.session() as session:
+            rows = session.execute(
+                select(GeneratedReportRow.filename, GeneratedReportRow.html)
+            ).all()
+        return {r.filename: r.html for r in rows}
 
     def export_all(self):
         """Every store's current rows plus user accounts (without password hashes)."""

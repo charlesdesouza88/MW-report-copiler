@@ -77,6 +77,7 @@ from compiler import (
     turmas_without_lessons,
 )
 from csv_import import parse_upload_csv
+from report_names import safe_child_path
 from csv_safety import escape_rows
 from extra_sessions import (
     AUTO_AULA_EXTRA_MARKER,
@@ -459,6 +460,7 @@ def _init_application_services():
             return
 
         user_store.db_store = db_store
+        _restore_generated_reports()
         try:
             user_store.initialize()
             _bootstrap_auth_accounts()
@@ -4883,6 +4885,7 @@ def _run_report_generation(students, lessons, report_month):
         report_month=report_month, snapshots=snapshots,
         photos=_load_student_photos(),
     )
+    _keep_generated_reports()
     try:
         store = upsert_month_snapshot_store(
             _load_snapshot_store(), report_month, students, lessons, build_student_ctx,
@@ -4891,6 +4894,50 @@ def _run_report_generation(students, lessons, report_month):
             logger.warning('Monthly snapshots changed during generation; trends kept from the other save')
     except OSError as exc:
         logger.warning('Could not save monthly snapshots to %s: %s', SNAPSHOTS_PATH, exc)
+
+
+def _keep_generated_reports():
+    """Copy the HTML reports in OUT_DIR to the database, so a redeploy doesn't lose them.
+
+    Without a volume, Railway starts every deploy with an empty OUT_DIR; the reports then
+    vanished from the Relatórios page until someone generated them again."""
+    if not db_store:
+        return
+    try:
+        reports = {
+            path.name: path.read_text(encoding='utf-8')
+            for path in sorted(OUT_DIR.glob('*.html'))
+        }
+        db_store.save_generated_reports(reports)
+    except Exception as exc:  # the files are still on disk; losing the copy must not fail generation
+        logger.warning('Could not keep generated reports in the database: %s', exc)
+
+
+def _restore_generated_reports():
+    """Write back to OUT_DIR any kept report that is missing there (e.g. after a redeploy)."""
+    if not db_store:
+        return 0
+    try:
+        reports = db_store.load_generated_reports()
+    except Exception as exc:
+        logger.warning('Could not read kept reports from the database: %s', exc)
+        return 0
+    restored = 0
+    for filename, html in reports.items():
+        try:
+            if Path(filename).name != filename:
+                continue
+            path = safe_child_path(OUT_DIR, filename)
+            if path.suffix != '.html' or path.exists():
+                continue
+            OUT_DIR.mkdir(parents=True, exist_ok=True)
+            path.write_text(html, encoding='utf-8')
+            restored += 1
+        except (OSError, ValueError) as exc:
+            logger.warning('Could not restore report %s: %s', filename, exc)
+    if restored:
+        logger.info('Restored %s generated reports from the database', restored)
+    return restored
 
 
 def _turma_from_diagnostic_filename(filename):
