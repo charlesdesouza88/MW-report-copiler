@@ -3689,3 +3689,32 @@ def test_health_db_does_not_read_every_row(monkeypatch):
     response = web_app.app.test_client().get("/health/db")
     assert response.status_code == 200 and '"connected": true' in response.get_data(as_text=True)
     assert calls == ["select 1"]
+
+
+def test_lessons_download_writes_the_year_of_yearless_dates(monkeypatch, tmp_path):
+    """A saved 15/03 goes out as 15/03/2026, so sending the file back keeps it in 2026."""
+    from datetime import date
+    import form_ui
+
+    monkeypatch.setattr(form_ui, 'today', lambda: date(2027, 1, 5))
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    (data_dir / "lessons.csv").write_text(
+        "turma,aula_num,date,licao_conteudo,atividade_extra,habilidades\n"
+        "MASTER,1,15/03,Lesson 1,,\n"
+        "MASTER,2,20/11/2026,Lesson 2,,\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(web_app, "DATA_DIR", data_dir)
+    monkeypatch.setattr(web_app, "OUT_DIR", tmp_path / "output")
+    monkeypatch.setattr(web_app, "db_store", None)
+    web_app.OUT_DIR.mkdir()
+    _init_user_store(monkeypatch, data_dir)
+
+    client = web_app.app.test_client()
+    _login(client)
+    response = client.get("/upload/download/lessons")
+
+    assert response.status_code == 200
+    assert b"MASTER,1,15/03/2026," in response.data
+    assert b"MASTER,2,20/11/2026," in response.data

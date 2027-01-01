@@ -137,6 +137,7 @@ from form_ui import (
     licao_choice_for_value,
     next_aula_num,
     normalize_habilidades,
+    normalize_stored_date,
     parse_time_range_from_horario,
     storage_date_to_iso,
     storage_time_to_input,
@@ -4731,6 +4732,13 @@ def download_template(name):
     )
 
 
+def _rows_for_download(name, rows):
+    """Lesson dates go out with their year, so sending the file back keeps them in place."""
+    if name != 'lessons':
+        return rows
+    return [{**row, 'date': normalize_stored_date(row.get('date', ''))} for row in rows]
+
+
 @app.route('/upload/download/<name>')
 @login_required
 def download_csv(name):
@@ -4758,7 +4766,7 @@ def download_csv(name):
         buf = io.StringIO()
         writer = csv.DictWriter(buf, fieldnames=fields, extrasaction='ignore')
         writer.writeheader()
-        writer.writerows(escape_rows(rows))
+        writer.writerows(escape_rows(_rows_for_download(name, rows)))
         data = io.BytesIO(buf.getvalue().encode('utf-8'))
         data.seek(0)
         return send_file(data, as_attachment=True, download_name=f'{name}.csv', mimetype='text/csv')
@@ -4774,7 +4782,7 @@ def download_csv(name):
         buf = io.StringIO()
         writer = csv.DictWriter(buf, fieldnames=fields, extrasaction='ignore')
         writer.writeheader()
-        writer.writerows(escape_rows(rows))
+        writer.writerows(escape_rows(_rows_for_download(name, rows)))
         data = io.BytesIO(buf.getvalue().encode('utf-8'))
         return send_file(data, as_attachment=True, download_name=f'{name}.csv', mimetype='text/csv')
 
@@ -4790,7 +4798,7 @@ def download_csv(name):
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=fields, extrasaction='ignore')
     writer.writeheader()
-    writer.writerows(escape_rows(rows))
+    writer.writerows(escape_rows(_rows_for_download(name, rows)))
     data = io.BytesIO(buf.getvalue().encode('utf-8'))
     data.seek(0)
     return send_file(data, as_attachment=True, download_name=f'{name}.csv', mimetype='text/csv')
