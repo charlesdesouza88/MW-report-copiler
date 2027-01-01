@@ -589,11 +589,9 @@ def test_load_csv_strips_excel_bom(tmp_path):
 
 
 def test_attendance_calendar_accepts_legacy_ddmm_dates():
-    from datetime import datetime
-
     from compiler import build_attendance_calendar
 
-    year = datetime.now().year
+    year = __import__('form_ui').current_year()  # the year a DD/MM date is given
     lessons = [{"turma": "MASTER", "aula_num": "1", "date": "05/03"}]
     cal = build_attendance_calendar(lessons, [], set(), f"{year}-03")
     assert cal["has_class"]
