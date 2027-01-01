@@ -28,7 +28,7 @@ from report_periods import (
 
 def test_parse_lesson_month():
     assert parse_lesson_month('10/02/2026') == '2026-02'
-    assert parse_lesson_month('01/03') == f'{__import__("datetime").datetime.now().year}-03'
+    assert parse_lesson_month('01/03') == f'{__import__("form_ui").current_year()}-03'
 
 
 def test_semester_for_month_option_a():

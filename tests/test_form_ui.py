@@ -53,7 +53,7 @@ def test_format_class_schedule():
 def test_parse_storage_date_brazilian_day_first():
     assert parse_storage_date('05/03/2026') == '05/03/2026'
     assert parse_storage_date('5/3/26') == '05/03/2026'
-    assert parse_storage_date('05/03') == f'05/03/{__import__("datetime").datetime.now().year}'
+    assert parse_storage_date('05/03') == f'05/03/{__import__("form_ui").current_year()}'
     assert parse_storage_date('2026-03-05') == '05/03/2026'
     assert parse_storage_date('03/05/2026') == '03/05/2026'
     assert parse_storage_date('') == ''

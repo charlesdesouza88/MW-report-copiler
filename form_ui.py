@@ -68,6 +68,11 @@ def _capitalize_word(word):
 MIN_YEAR, MAX_YEAR = 2000, 2099
 
 
+def current_year():
+    """Year given to a date typed without one (DD/MM). Tests pin it to their school year."""
+    return datetime.now().year
+
+
 def parse_storage_date(value):
     """
     Normalize a date to DD/MM/YYYY (Brazilian day-first).
@@ -97,7 +102,7 @@ def parse_storage_date(value):
         if len(year_s) == 2:
             year = 2000 + year if year < 100 else year
     else:
-        year = datetime.now().year
+        year = current_year()
     # A typo such as 1966 would open a bogus semester and clone every class into it.
     if not MIN_YEAR <= year <= MAX_YEAR:
         return ''
