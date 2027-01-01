@@ -113,14 +113,14 @@
 .es-name { font-size:15px; font-weight:800; color:var(--plum); }
 .es-meta { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin-top:4px; font-size:12px; color:var(--gray); }
 .es-when { font-size:14px; font-weight:800; color:var(--purple); margin-bottom:2px; }
-.es-state { font-size:11px; font-weight:800; padding:2px 9px; border-radius:999px; white-space:nowrap; }
+.es-state { font-size:12px; font-weight:800; padding:2px 9px; border-radius:999px; white-space:nowrap; }
 .es-state.past { background:#FFF4D6; color:#8A5A00; }
 .es-age { font-size:0.85rem; color:var(--gray-600, #6B6B6B); margin-top:2px; }
 .es-age.is-old { color:#8A5A00; font-weight:600; }
 .es-state.missed { background:#FADBD8; color:#B03A2E; }
 .es-state.today { background:#EFE2F5; color:var(--purple); }
 .es-reason, .es-missed { margin:10px 0 0; font-size:13px; line-height:1.45; }
-.es-label { display:inline-block; min-width:58px; margin-right:6px; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; color:var(--gray); }
+.es-label { display:inline-block; min-width:58px; margin-right:6px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; color:var(--gray); }
 .es-aula { display:inline-block; margin:2px 6px 2px 0; padding:2px 8px; border-radius:8px; background:#F7F3FA; font-size:12px; }
 .es-orphan { margin-top:6px; display:inline-block; padding:3px 10px; border-radius:8px; background:#FADBD8; color:#B03A2E; font-size:12px; font-weight:800; }
 .es-muted a, .es-links a { color:var(--purple); }
@@ -128,7 +128,7 @@
 .es-actions { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-top:12px; padding-top:12px; border-top:1px dashed #EFE4F3; }
 .es-actions form { margin:0; }
 .es-schedule { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; flex:1 1 520px; }
-.es-field { display:flex; flex-direction:column; gap:3px; font-size:11px; font-weight:700; color:var(--gray); flex:1 1 150px; max-width:240px; }
+.es-field { display:flex; flex-direction:column; gap:3px; font-size:12px; font-weight:700; color:var(--gray); flex:1 1 150px; max-width:240px; }
 .es-field-time { flex:0 1 130px; }
 .es-outcome .es-field { max-width:none; }
 .es-field select, .es-field input, .es-outcome textarea { padding:8px 10px; border:1px solid #E2E2E2; border-radius:10px; font-size:14px; background:#fff; width:100%; }
@@ -182,7 +182,7 @@
 <div class="alert alert-success">✓ &nbsp;{{ message }}</div>
 {% endif %}
 {% if error %}
-<div class="alert" style="background:#FADBD8; color:#E24B4A; border:1px solid #F1948A;">✕ &nbsp;{{ error }}</div>
+<div class="alert" style="background:#FADBD8; color:#B3261E; border:1px solid #F1948A;">✕ &nbsp;{{ error }}</div>
 {% endif %}
 
 {% set past_count = namespace(n=0) %}
@@ -407,7 +407,7 @@
           </td>
           <td>{{ type_tag(row) }}</td>
           <td class="font-sm es-nowrap">{% set when = session_when(row) %}{% if ' · ' in when %}{{ when.split(' · ')[0] }}<div class="text-gray">{{ when.split(' · ')[1] }}</div>{% else %}{{ when or '—' }}{% endif %}</td>
-          <td class="font-sm">{{ class_teacher(row) or '—' }}{% if row.assigned_teacher and row.teacher and row.assigned_teacher != row.teacher %}<div class="text-gray" style="font-size:11px;">aluno de {{ row.teacher }}</div>{% endif %}</td>
+          <td class="font-sm">{{ class_teacher(row) or '—' }}{% if row.assigned_teacher and row.teacher and row.assigned_teacher != row.teacher %}<div class="text-gray" style="font-size:12px;">aluno de {{ row.teacher }}</div>{% endif %}</td>
           <td class="font-sm">
             {{ concluded_date_note(i, row) }}
             {% if row.assuntos and row.assuntos != row.session_type %}<div class="es-clamp" data-clamp>{{ row.assuntos|replace("**", "") }}</div>{% else %}—{% endif %}

@@ -22,7 +22,7 @@
     <div class="form-section-title">Identificação da aula</div>
     <div class="form-grid form-grid-2">
       <div class="form-group">
-        <label>Turma *</label>
+        <label for="turma-select">Turma *</label>
         {% if turma_choices %}
         <select name="turma" id="turma-select" required>
           {% for choice in turma_choices %}
@@ -35,7 +35,7 @@
         {% endif %}
       </div>
       <div class="form-group">
-        <label>{{ lesson_field_labels.aula_num }} *</label>
+        <label for="aula-num-input">{{ lesson_field_labels.aula_num }} *</label>
         <input type="text" name="aula_num" id="aula-num-input" value="{{ lesson.aula_num or '' }}" required placeholder="1">
         {% if is_new %}
         <p class="font-sm text-gray" style="margin-top:6px;">Preenchido automaticamente; pode ajustar se necessário.</p>
@@ -48,8 +48,8 @@
   <div class="form-section">
     <div class="form-section-title">Conteúdo</div>
     <div class="form-group" style="margin-bottom:14px;">
-      <label>{{ lesson_field_labels.licao_conteudo }}</label>
-      <select name="licao_conteudo">
+      <label for="fld-aula-licao_conteudo-1">{{ lesson_field_labels.licao_conteudo }}</label>
+      <select name="licao_conteudo" id="fld-aula-licao_conteudo-1">
         <option value="">— Selecionar —</option>
         {% if licao_legacy %}
         <option value="{{ licao_legacy }}" selected>{{ licao_legacy }} (valor anterior)</option>
@@ -67,12 +67,12 @@
       </select>
     </div>
     <div class="form-group" style="margin-bottom:14px;">
-      <label>{{ lesson_field_labels.atividade_extra }}</label>
-      <input type="text" name="atividade_extra" value="{{ lesson.atividade_extra or '' }}" placeholder="Syllabus / pair work">
+      <label for="fld-aula-atividade_extra-2">{{ lesson_field_labels.atividade_extra }}</label>
+      <input type="text" name="atividade_extra" value="{{ lesson.atividade_extra or '' }}" placeholder="Syllabus / pair work" id="fld-aula-atividade_extra-2">
     </div>
     <div class="form-group">
-      <label>{{ lesson_field_labels.habilidades }}</label>
-      <select name="habilidades" {% if is_new %}required{% endif %}>
+      <label for="fld-aula-habilidades-3">{{ lesson_field_labels.habilidades }}</label>
+      <select name="habilidades" {% if is_new %}required{% endif %} id="fld-aula-habilidades-3">
         <option value="">— Selecionar —</option>
         {% if habilidades_legacy %}
         <option value="{{ habilidades_legacy }}" selected>{{ habilidades_legacy }} (valor anterior)</option>

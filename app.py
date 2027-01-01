@@ -1726,7 +1726,7 @@ def _validate_student_row(row, all_students, user, *, autosave=False):
             user.get('teacher_name', ''), all_semesters=True,
         ))
         if not registered:
-            return 'Crie uma turma no Dashboard antes de cadastrar alunos.'
+            return 'Crie uma turma na página Início antes de cadastrar alunos.'
         return 'Selecione a turma do aluno.'
 
     if not name or not turma:
@@ -1753,9 +1753,9 @@ def _validate_student_row(row, all_students, user, *, autosave=False):
         )
         if turma not in registered:
             if not registered:
-                return 'Crie uma turma no Dashboard antes de cadastrar alunos.'
+                return 'Crie uma turma na página Início antes de cadastrar alunos.'
             return (
-                f'Selecione uma turma criada no Dashboard '
+                f'Selecione uma turma criada na página Início '
                 f'({", ".join(sorted(registered))}).'
             )
 
@@ -1765,10 +1765,10 @@ def _validate_student_row(row, all_students, user, *, autosave=False):
         ))
         if registered:
             return (
-                f'Turma não permitida. Escolha uma turma criada no Dashboard '
+                f'Turma não permitida. Escolha uma turma criada na página Início '
                 f'({", ".join(registered)}).'
             )
-        return 'Crie uma turma no Dashboard antes de cadastrar alunos.'
+        return 'Crie uma turma na página Início antes de cadastrar alunos.'
     return _duplicate_student_error(all_students, turma, name)
 
 
@@ -5190,7 +5190,7 @@ def backups_download():
             f'Backup Mister Wiz gerado em {stamp.replace("_", " ")} (horário de Brasília).\n'
             'mister_wiz_dados.json contém todos os dados: alunos, aulas, atendimentos, presenças, '
             'avaliações, turmas, fotos, histórico, chat, perfis e usuários (sem senhas).\n'
-            'alunos.csv e aulas.csv abrem no Excel e podem ser reenviados em Upload CSV.\n'
+            'alunos.csv e aulas.csv abrem no Excel e podem ser reenviados em Importar CSV.\n'
         ))
     logger.info('Full backup downloaded by %s', (_current_user() or {}).get('email'))
     buf.seek(0)

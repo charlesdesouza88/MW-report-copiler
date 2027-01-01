@@ -18,7 +18,7 @@
   .presence-detail { font-size:13px; line-height:1.5; }
   #autosave-status[data-kind="ok"] { color:#2C7A3F; }
   #autosave-status[data-kind="warn"] { color:#7D6608; }
-  #autosave-status[data-kind="error"] { color:#E24B4A; }
+  #autosave-status[data-kind="error"] { color:#B3261E; }
   #autosave-status[data-kind="dirty"] { color:#5A1A64; }
   #autosave-status[data-kind="pending"] { color:#5A1A64; opacity:0.8; }
   /* A select is as wide as its longest option; keep the three feedback columns equal. */
@@ -33,11 +33,11 @@
 </div>
 {% endif %}
 {% if form_error %}
-<div class="alert" style="background:#FADBD8; color:#E24B4A; border:1px solid #F1948A;">✕ &nbsp;{{ form_error }}</div>
+<div class="alert" style="background:#FADBD8; color:#B3261E; border:1px solid #F1948A;">✕ &nbsp;{{ form_error }}</div>
 {% endif %}
 {% if no_teacher_classes %}
 <div class="alert alert-warning" style="margin-bottom:16px;">
-  ⚠ &nbsp;Crie uma turma no <a href="{{ url_for('dashboard') }}#criar-turma">Dashboard</a> antes de cadastrar alunos.
+  ⚠ &nbsp;Crie uma turma na página <a href="{{ url_for('dashboard') }}#criar-turma">Início</a> antes de cadastrar alunos.
 </div>
 {% endif %}
 <div id="draft-restore-banner" class="alert draft-restore-banner" hidden style="background:#FEF9E7; color:#7D6608; border:1px solid #F4D03F; margin-bottom:12px;">
@@ -53,7 +53,7 @@
 <div class="form-section student-photo-section" style="max-width: 860px;">
   <div class="form-section-title">Foto do aluno</div>
   {% if student_photo_ok %}<div class="alert alert-success" style="margin-bottom:10px;">✓ &nbsp;{{ student_photo_ok }}</div>{% endif %}
-  {% if student_photo_error %}<div class="alert" style="background:#FADBD8; color:#E24B4A; border:1px solid #F1948A; margin-bottom:10px;">✕ &nbsp;{{ student_photo_error }}</div>{% endif %}
+  {% if student_photo_error %}<div class="alert" style="background:#FADBD8; color:#B3261E; border:1px solid #F1948A; margin-bottom:10px;">✕ &nbsp;{{ student_photo_error }}</div>{% endif %}
   <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
     {% if student_photo %}
     <img class="student-avatar" style="width:72px;height:72px;" src="{{ url_for('student_photo', idx=idx, v=student_photo.updated_at) }}" alt="Foto de {{ student.student_name }}">
@@ -138,11 +138,11 @@
     <div class="form-section-title">Informações básicas</div>
     <div class="form-grid form-grid-2">
       <div class="form-group">
-        <label>Nome do aluno *</label>
-        <input type="text" name="student_name" value="{{ student.student_name or '' }}" required>
+        <label for="fld-aluno-student_name-1">Nome do aluno *</label>
+        <input type="text" name="student_name" value="{{ student.student_name or '' }}" required id="fld-aluno-student_name-1">
       </div>
       <div class="form-group">
-        <label>Professor{% if is_new and teacher_picker %} *{% endif %}</label>
+        <label for="{{ 'teacher-select' if teacher_picker else 'teacher-text' }}">Professor{% if is_new and teacher_picker %} *{% endif %}</label>
         {% if teacher_picker %}
         <select id="teacher-select" {% if is_new and current_user.role != 'teacher' %}name="teacher" required{% elif current_user.role != 'teacher' %}name="teacher"{% endif %}{% if current_user and current_user.role == 'teacher' %} disabled{% endif %}>
           {% if current_user and current_user.role != 'teacher' %}
@@ -156,7 +156,7 @@
         <input type="hidden" name="teacher" value="{{ class_owner_teacher or current_user.teacher_name }}">
         {% endif %}
         {% else %}
-        <input type="text" name="teacher" value="{{ student.teacher or '' }}">
+        <input type="text" name="teacher" value="{{ student.teacher or '' }}" id="teacher-text">
         {% endif %}
       </div>
       {% if (teacher_picker and current_user and current_user.role != 'teacher') or allow_teacher_class_pick %}
@@ -166,7 +166,7 @@
           {% if teacher_class_options and not needs_teacher_first %}
           {% for c in teacher_class_options %}
           <option value="{{ c.turma }}" {% if class_choice == c.turma %}selected{% endif %}>
-            {{ c.turma_display }}{% if c.semester_id and c.semester_id != review_semester %} — {{ semester_label(c.semester_id) }}{% endif %}{% if c.horario %} — {{ c.horario }}{% elif c.needs_schedule %} — (complete no Dashboard){% endif %}
+            {{ c.turma_display }}{% if c.semester_id and c.semester_id != review_semester %} — {{ semester_label(c.semester_id) }}{% endif %}{% if c.horario %} — {{ c.horario }}{% elif c.needs_schedule %} — (complete na página Início){% endif %}
           </option>
           {% endfor %}
           {% else %}
@@ -175,7 +175,7 @@
         </select>
         <p class="font-sm text-gray" style="margin-top:6px;">
           {% if current_user and current_user.role == 'teacher' %}
-          Turmas do Dashboard — dias e horário vêm da turma escolhida.
+          Turmas da página Início — dias e horário vêm da turma escolhida.
           <a href="{{ url_for('dashboard') }}#criar-turma">+ Criar turma</a>
           {% else %}
           Turmas cadastradas do professor selecionado — dias e horário vêm da turma escolhida.
@@ -185,36 +185,36 @@
       {% if current_user and current_user.role != 'teacher' %}
       <div id="manual-turma-fields" class="manual-turma-fields{% if not use_manual_turma %} is-hidden{% endif %}">
         <div class="alert alert-warning" style="grid-column: 1 / -1;">
-          Este professor ainda não tem turmas no Dashboard. Cadastre uma turma ou use os campos abaixo para turmas legadas.
+          Este professor ainda não tem turmas na página Início. Cadastre uma turma ou use os campos abaixo para turmas legadas.
         </div>
         <div class="form-group">
-          <label>Turma (ID) *</label>
-          <input type="text" name="turma" value="{{ student.turma or '' }}" placeholder="ex: MASTER" {% if use_manual_turma %}required{% else %}disabled{% endif %}>
+          <label for="fld-aluno-turma-2">Turma (ID) *</label>
+          <input type="text" name="turma" value="{{ student.turma or '' }}" placeholder="ex: MASTER" {% if use_manual_turma %}required{% else %}disabled{% endif %} id="fld-aluno-turma-2">
         </div>
         <div class="form-group">
-          <label>Turma (nome exibido)</label>
-          <input type="text" name="turma_display" value="{{ student.turma_display or '' }}" placeholder="ex: Masters" {% if not use_manual_turma %}disabled{% endif %}>
+          <label for="fld-aluno-turma_display-3">Turma (nome exibido)</label>
+          <input type="text" name="turma_display" value="{{ student.turma_display or '' }}" placeholder="ex: Masters" {% if not use_manual_turma %}disabled{% endif %} id="fld-aluno-turma_display-3">
         </div>
       </div>
       {% endif %}
       {% elif current_user and current_user.role == 'teacher' %}
       <div class="alert alert-warning" style="grid-column: 1 / -1;">
-        Nenhuma turma cadastrada. <a href="{{ url_for('dashboard') }}#criar-turma">Crie uma turma no Dashboard</a> antes de salvar.
+        Nenhuma turma cadastrada. <a href="{{ url_for('dashboard') }}#criar-turma">Crie uma turma na página Início</a> antes de salvar.
       </div>
       {% else %}
       <div class="form-group">
-        <label>Turma (ID) *</label>
-        <input type="text" name="turma" value="{{ student.turma or '' }}" placeholder="ex: MASTER" required>
+        <label for="fld-aluno-turma-4">Turma (ID) *</label>
+        <input type="text" name="turma" value="{{ student.turma or '' }}" placeholder="ex: MASTER" required id="fld-aluno-turma-4">
       </div>
       <div class="form-group">
-        <label>Turma (nome exibido)</label>
-        <input type="text" name="turma_display" value="{{ student.turma_display or '' }}" placeholder="ex: Masters">
+        <label for="fld-aluno-turma_display-5">Turma (nome exibido)</label>
+        <input type="text" name="turma_display" value="{{ student.turma_display or '' }}" placeholder="ex: Masters" id="fld-aluno-turma_display-5">
       </div>
       {% endif %}
       {% set nivel_current = (student.nivel or '').strip() %}
       {% set nivel_current_upper = nivel_current.upper() %}
       <div class="form-group">
-        <label>Livro / nível do aluno{% if allow_teacher_class_pick and is_new %} *{% endif %}</label>
+        <label for="nivel-select">Livro / nível do aluno{% if allow_teacher_class_pick and is_new %} *{% endif %}</label>
         <select name="nivel" id="nivel-select" {% if allow_teacher_class_pick and is_new %}required{% endif %}>
           <option value="">— Selecione —</option>
           {% if nivel_current and nivel_current_upper not in nivel_choices %}
@@ -227,8 +227,8 @@
       </div>
       {% if not current_user or current_user.role != 'teacher' %}
       <div class="form-group">
-        <label>Horário</label>
-        <input type="text" name="horario" value="{{ student.horario or '' }}" placeholder="ex: Terça e quinta, 19:00">
+        <label for="fld-aluno-horario-6">Horário</label>
+        <input type="text" name="horario" value="{{ student.horario or '' }}" placeholder="ex: Terça e quinta, 19:00" id="fld-aluno-horario-6">
       </div>
       {% endif %}
     </div>
@@ -381,8 +381,8 @@
         </div>
       </div>
       <div class="form-group">
-        <label>Aula extra</label>
-        <select name="aula_extra">
+        <label for="fld-aluno-aula_extra-7">Aula extra</label>
+        <select name="aula_extra" id="fld-aluno-aula_extra-7">
           <option value="" {% if not student.aula_extra %}selected{% endif %}>Nenhuma</option>
           <option value="Reforço" {% if student.aula_extra == 'Reforço' %}selected{% endif %}>Reforço</option>
           <option value="Reposição" {% if student.aula_extra in ('Reposição','Reposicao') %}selected{% endif %}>Reposição</option>
@@ -397,12 +397,12 @@
     <div class="form-section-title">Observações</div>
     <div class="form-grid form-grid-2">
       <div class="form-group">
-        <label>Recomendações</label>
-        <textarea name="recomendacoes" placeholder="Escreva as recomendações para a família (aparece no relatório).">{{ student.recomendacoes or '' }}</textarea>
+        <label for="fld-aluno-recomendacoes-8">Recomendações</label>
+        <textarea name="recomendacoes" placeholder="Escreva as recomendações para a família (aparece no relatório)." id="fld-aluno-recomendacoes-8">{{ student.recomendacoes or '' }}</textarea>
       </div>
       <div class="form-group">
-        <label>Observação geral</label>
-        <textarea name="observacao" placeholder="Observações gerais sobre o aluno no mês.">{{ student.observacao or '' }}</textarea>
+        <label for="fld-aluno-observacao-9">Observação geral</label>
+        <textarea name="observacao" placeholder="Observações gerais sobre o aluno no mês." id="fld-aluno-observacao-9">{{ student.observacao or '' }}</textarea>
       </div>
     </div>
   </div>
@@ -438,7 +438,7 @@
     if (option.horario) {
       label += ' — ' + option.horario;
     } else if (option.needs_schedule) {
-      label += ' — (complete no Dashboard)';
+      label += ' — (complete na página Início)';
     }
     return label;
   }

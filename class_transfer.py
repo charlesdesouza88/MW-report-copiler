@@ -241,7 +241,7 @@ def build_transfer_export_zip(students, lessons, registry, from_teacher, to_teac
             f'Para: {summary["to_teacher"]}\n\n'
             f'Alunos: {len(export_students)}\n'
             f'Aulas: {len(export_lessons)}\n\n'
-            'Importe students.csv e lessons.csv pelo Upload CSV do professor destino.\n'
+            'Importe students.csv e lessons.csv pela página Importar CSV do professor destino.\n'
             'Após importar, remova os dados do professor de origem se ainda existirem.\n'
         )
         zf.writestr('LEIA-ME.txt', readme.encode('utf-8'))

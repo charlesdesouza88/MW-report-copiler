@@ -10,7 +10,7 @@
 
 {% block content %}
 {% if lesson_flash_error %}
-<div class="alert" style="background:#FADBD8; color:#E24B4A; border:1px solid #F1948A; margin-bottom:14px;">✕ &nbsp;{{ lesson_flash_error }}</div>
+<div class="alert" style="background:#FADBD8; color:#B3261E; border:1px solid #F1948A; margin-bottom:14px;">✕ &nbsp;{{ lesson_flash_error }}</div>
 {% endif %}
 
 <p class="text-gray font-sm" style="margin-bottom:16px;">
@@ -127,7 +127,7 @@
   <p class="text-gray" style="margin-bottom:16px;">Nenhuma aula cadastrada para suas turmas.</p>
   <a href="{{ url_for('lesson_new') }}" class="btn btn-primary">+ Cadastrar primeira aula</a>
   {% if can_manage_teachers %}
-  <p class="font-sm text-gray" style="margin-top:16px;">ou importe via <a href="{{ url_for('upload') }}">Upload CSV</a></p>
+  <p class="font-sm text-gray" style="margin-top:16px;">ou importe via <a href="{{ url_for('upload') }}">Importar CSV</a></p>
   {% endif %}
 </div>
 {% endif %}
