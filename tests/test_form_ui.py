@@ -53,7 +53,8 @@ def test_format_class_schedule():
 def test_parse_storage_date_brazilian_day_first():
     assert parse_storage_date('05/03/2026') == '05/03/2026'
     assert parse_storage_date('5/3/26') == '05/03/2026'
-    assert parse_storage_date('05/03') == f'05/03/{__import__("form_ui").current_year()}'
+    # Today is pinned to 23/10/2026: next March is closer than last March.
+    assert parse_storage_date('05/03') == '05/03/2027'
     assert parse_storage_date('2026-03-05') == '05/03/2026'
     assert parse_storage_date('03/05/2026') == '03/05/2026'
     assert parse_storage_date('') == ''
@@ -93,3 +94,38 @@ def test_parse_time_range_from_horario():
         '19:00', '20:00',
     )
     assert parse_time_range_from_horario('Tue 19:00') == ('', '')
+
+
+def test_yearless_input_takes_the_year_closest_to_today():
+    from datetime import date
+    from form_ui import year_for_day_month
+
+    # Early January: a December lesson is last year's, a March lesson this year's.
+    assert year_for_day_month(15, 12, date(2027, 1, 5)) == 2026
+    assert year_for_day_month(15, 8, date(2027, 1, 5)) == 2026
+    assert year_for_day_month(15, 3, date(2027, 1, 5)) == 2027
+    # Late December: next February.
+    assert year_for_day_month(10, 2, date(2026, 12, 20)) == 2027
+    # Mid-semester: this month stays this year.
+    assert year_for_day_month(15, 3, date(2027, 3, 20)) == 2027
+    assert year_for_day_month(15, 9, date(2027, 9, 1)) == 2027
+    # 29/02 only exists in a leap year.
+    assert year_for_day_month(29, 2, date(2027, 3, 1)) == 2028
+
+
+def test_saved_dates_without_a_year_stay_in_2026_after_new_year(monkeypatch):
+    """Rows saved as 15/03 read as March 2026 all of 2026; Jan 1 must not move them."""
+    from datetime import date
+    import form_ui
+    from form_ui import normalize_stored_date
+    from report_periods import parse_lesson_month, semester_for_date
+
+    for day in (date(2027, 1, 1), date(2027, 6, 1), date(2028, 2, 1)):
+        monkeypatch.setattr(form_ui, 'today', lambda day=day: day)
+        assert storage_date_to_iso('15/03') == '2026-03-15'
+        assert format_date_for_input('15/03') == '15/03/2026'
+        assert parse_lesson_month('20/11') == '2026-11'
+        assert semester_for_date('20/11') == '2026-S2'
+        assert normalize_stored_date('15/03') == '15/03/2026'
+    assert normalize_stored_date('15/03/2025') == '15/03/2025'
+    assert normalize_stored_date('sem data') == 'sem data'

@@ -2,7 +2,8 @@
 
 import re
 import unicodedata
-from datetime import datetime
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 _ISO_DATE = re.compile(r'^(\d{4})-(\d{2})-(\d{2})$')
 _STORAGE_DATE = re.compile(r'^(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?$')
@@ -68,15 +69,51 @@ def _capitalize_word(word):
 MIN_YEAR, MAX_YEAR = 2000, 2099
 
 
+# Lessons saved before Jan 2027 could keep a date without its year (15/03), and the
+# app filled in the year each time it read them. All of 2026 they read as 2026, so a
+# saved date that still has no year keeps meaning 2026; it must not move every Jan 1.
+LEGACY_YEARLESS_YEAR = 2026
+
+_SCHOOL_TZ = ZoneInfo('America/Sao_Paulo')
+
+
+def today():
+    """School day (Brasília). Tests pin it."""
+    return datetime.now(_SCHOOL_TZ).date()
+
+
 def current_year():
-    """Year given to a date typed without one (DD/MM). Tests pin it to their school year."""
-    return datetime.now().year
+    """Kept for callers and tests that want this year."""
+    return today().year
 
 
-def parse_storage_date(value):
+def year_for_day_month(day, month, reference=None):
+    """Year that puts DD/MM closest to the reference day (today by default).
+
+    A plan sent on Jan 5 with 15/12 means last December; one sent on Dec 20
+    with 10/02 means next February; 15/03 sent in March means this March.
+    """
+    reference = reference or today()
+    best = None
+    for year in (reference.year - 1, reference.year, reference.year + 1):
+        try:
+            candidate = date(year, month, day)
+        except ValueError:
+            continue
+        gap = abs((candidate - reference).days)
+        if best is None or gap < best[0]:
+            best = (gap, year)
+    return best[1] if best else reference.year
+
+
+def parse_storage_date(value, yearless='nearest'):
     """
     Normalize a date to DD/MM/YYYY (Brazilian day-first).
     Accepts DD/MM, DD/MM/YYYY, DD.MM.YYYY, or YYYY-MM-DD. Returns '' if invalid.
+
+    A date with no year (DD/MM) gets one by `yearless`:
+      'nearest' (new input: forms, CSV uploads) - the year closest to today;
+      'stored'  (reading a saved row that never got a year) - LEGACY_YEARLESS_YEAR.
     """
     raw = (value or '').strip().replace('.', '/')
     if not raw:
@@ -101,8 +138,10 @@ def parse_storage_date(value):
         year = int(year_s)
         if len(year_s) == 2:
             year = 2000 + year if year < 100 else year
+    elif yearless == 'stored':
+        year = LEGACY_YEARLESS_YEAR
     else:
-        year = current_year()
+        year = year_for_day_month(day, month)
     # A typo such as 1966 would open a bogus semester and clone every class into it.
     if not MIN_YEAR <= year <= MAX_YEAR:
         return ''
@@ -110,14 +149,23 @@ def parse_storage_date(value):
     return f'{day:02d}/{month:02d}/{year:04d}'
 
 
+def normalize_stored_date(value):
+    """Full DD/MM/YYYY for a saved date, or the text unchanged when it isn't a date."""
+    return parse_storage_date(value, yearless='stored') or (value or '').strip()
+
+
 def format_date_for_input(value):
-    """Display value for Brazilian date fields (DD/MM/YYYY)."""
-    return parse_storage_date(value)
+    """Display value for Brazilian date fields (DD/MM/YYYY).
+
+    The value comes from a saved row, so a date with no year shows its saved year
+    and saving the form again doesn't move it to this year.
+    """
+    return parse_storage_date(value, yearless='stored')
 
 
 def storage_date_to_iso(value):
     """Convert stored DD/MM or DD/MM/YYYY to YYYY-MM-DD (internal use)."""
-    parsed = parse_storage_date(value)
+    parsed = parse_storage_date(value, yearless='stored')
     if not parsed:
         return ''
 

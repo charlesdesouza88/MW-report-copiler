@@ -19,7 +19,7 @@ def fixed_school_day(monkeypatch):
     """Tests book classes on fixed 2026 dates; the past-semester check must not age them out."""
     from datetime import date
     monkeypatch.setattr(web_app, 'school_today', lambda: date(2026, 10, 23))
-    # Dates typed without a year (01/01) take the current year; keep that in 2026 too,
-    # so the fixtures' year-less lesson dates don't move to a new year on Jan 1.
+    # Dates typed without a year (01/01) take the year closest to today; pin today in
+    # 2026 too, so the fixtures' year-less lesson dates don't move to a new year on Jan 1.
     import form_ui
-    monkeypatch.setattr(form_ui, 'current_year', lambda: 2026)
+    monkeypatch.setattr(form_ui, 'today', lambda: date(2026, 10, 23))

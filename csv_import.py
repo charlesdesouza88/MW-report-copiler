@@ -8,7 +8,7 @@ from pathlib import Path
 
 from extra_sessions import EXTRA_SESSION_FIELDS, parse_import_csv
 from csv_safety import unescape_rows
-from form_ui import capitalize_student_name, normalize_habilidades
+from form_ui import capitalize_student_name, normalize_habilidades, parse_storage_date
 
 STUDENT_FIELDS = [
     'teacher', 'turma', 'turma_display', 'nivel', 'horario', 'student_name',
@@ -491,7 +491,23 @@ def parse_upload_csv(key, text, user=None, source_filename='upload.csv'):
     """Accept compiler CSV or teacher spreadsheet exports on upload."""
     rows, note, errors = _parse_upload_csv(key, text, user=user, source_filename=source_filename)
     # Exports put an apostrophe before cells that look like formulas; take it off again.
-    return unescape_rows(rows), note, errors
+    rows = unescape_rows(rows)
+    if key == 'lessons':
+        rows = [with_full_lesson_year(row) for row in rows]
+    return rows, note, errors
+
+
+def with_full_lesson_year(row):
+    """Save a lesson date with its year, so 15/03 doesn't change meaning next January.
+
+    A date sent without a year (15/03) gets the year closest to the upload day.
+    Text that isn't a date is left for the upload check to report.
+    """
+    raw = (row.get('date') or '').strip()
+    full = parse_storage_date(raw)
+    if not full or full == raw:
+        return row
+    return {**row, 'date': full}
 
 
 def _parse_upload_csv(key, text, user=None, source_filename='upload.csv'):

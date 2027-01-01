@@ -243,3 +243,29 @@ def test_normalize_student_row_subscores_still_follow_comportamento():
     })
     assert row['organizacao'] == '4'
     assert row['respeito_regras'] == '4'
+
+
+YEARLESS_PLAN = """\
+,,,,,,
+,"SPARK - KIDS 1 (Segunda e quarta, 8:00-9:30)",,,,,
+,,DATA,LIÇÃO + CONTEÚDO,ATIVIDADE EXTRA,HABILIDADES,
+,30,15/12,Review,,,
+,31,10/02,Lesson 1,,,
+,32,12/03/2026,Lesson 2,,,
+"""
+
+
+def test_upload_saves_yearless_lesson_dates_with_the_nearest_year(monkeypatch):
+    from datetime import date
+    import form_ui
+
+    monkeypatch.setattr(form_ui, 'today', lambda: date(2027, 1, 5))
+    rows, _note, errors = parse_upload_csv('lessons', YEARLESS_PLAN, source_filename='plano.csv')
+    assert not errors
+    assert [row['date'] for row in rows] == ['15/12/2026', '10/02/2027', '12/03/2026']
+
+    text = 'turma,aula_num,date,licao_conteudo,atividade_extra,habilidades\nSPARK,1,5/3,L1,,\nSPARK,2,sem data,L2,,\n'
+    rows, _note, errors = parse_upload_csv('lessons', text)
+    assert not errors
+    assert rows[0]['date'] == '05/03/2027'
+    assert rows[1]['date'] == 'sem data'  # not a date: left for the upload check
