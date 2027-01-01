@@ -7,6 +7,7 @@ import unicodedata
 from pathlib import Path
 
 from extra_sessions import EXTRA_SESSION_FIELDS, parse_import_csv
+from csv_safety import unescape_rows
 from form_ui import capitalize_student_name, normalize_habilidades
 
 STUDENT_FIELDS = [
@@ -488,6 +489,12 @@ def _teacher_name_from_upload(user, source_filename):
 
 def parse_upload_csv(key, text, user=None, source_filename='upload.csv'):
     """Accept compiler CSV or teacher spreadsheet exports on upload."""
+    rows, note, errors = _parse_upload_csv(key, text, user=user, source_filename=source_filename)
+    # Exports put an apostrophe before cells that look like formulas; take it off again.
+    return unescape_rows(rows), note, errors
+
+
+def _parse_upload_csv(key, text, user=None, source_filename='upload.csv'):
     if key == 'students':
         rows, errors = parse_students_csv(text)
         if not errors:

@@ -1,5 +1,6 @@
 import io
 import json
+import re
 import zipfile
 from pathlib import Path
 
@@ -1145,7 +1146,8 @@ def test_lessons_page_and_teacher_scope(monkeypatch, tmp_path):
     client = web_app.app.test_client()
     client.post("/login", data={"email": "chuck@test.local", "password": "pass1234"})
     response = client.get("/lessons")
-    html = response.get_data(as_text=True)
+    # Random CSRF tokens can contain "L9" by chance; leave them out of the check.
+    html = re.sub(r'name="csrf_token" value="[^"]*"', "", response.get_data(as_text=True))
 
     assert response.status_code == 200
     assert "MASTER" in html

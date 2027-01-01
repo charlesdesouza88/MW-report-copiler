@@ -5,6 +5,7 @@ import base64
 import csv
 import contextlib
 import functools
+import hmac
 import io
 import json
 import logging
@@ -39,6 +40,7 @@ from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from auth import (
+    MANAGEMENT_ROLES,
     ROLE_ADMIN,
     ROLE_LABELS,
     ROLE_SUPERADMIN,
@@ -52,6 +54,7 @@ from auth import (
     find_lesson_global_index,
     find_student_global_index,
     has_full_data_access,
+    normalize_email,
     normalize_teacher_name,
     teacher_turmas,
     user_public_dict,
@@ -74,6 +77,7 @@ from compiler import (
     turmas_without_lessons,
 )
 from csv_import import parse_upload_csv
+from csv_safety import escape_rows
 from extra_sessions import (
     AUTO_AULA_EXTRA_MARKER,
     EXTRA_SESSION_FIELD_LABELS,
@@ -542,11 +546,15 @@ if PRODUCTION_ENV and not SECRET_KEY:
     logger.critical('SECRET_KEY is not set — set it in Railway service variables.')
     raise RuntimeError('SECRET_KEY must be set in production.')
 app.secret_key = SECRET_KEY or 'mw-dev-change-in-prod'
+SESSION_IDLE_MINUTES = max(5, int(os.environ.get('SESSION_IDLE_MINUTES', '120') or 120))
 app.config.update(
     MAX_CONTENT_LENGTH=int(os.environ.get('MAX_UPLOAD_MB', '5')) * 1024 * 1024,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE='Lax',
     SESSION_COOKIE_SECURE=bool(PRODUCTION_ENV),
+    # Every signed-in request re-signs the cookie, so this works as an idle limit:
+    # a cookie not used for this long is refused and the person signs in again.
+    PERMANENT_SESSION_LIFETIME=timedelta(minutes=SESSION_IDLE_MINUTES),
     WTF_CSRF_TIME_LIMIT=3600,
 )
 if PRODUCTION_ENV:
@@ -612,6 +620,8 @@ limiter = Limiter(
 
 # Flask-Limiter's memory storage counts per worker; this one is shared by all of them.
 login_throttle = LoginThrottle(limit=10, window_seconds=60)
+# Tries on one e-mail from any address: stops a slow guess spread over many networks.
+account_login_throttle = LoginThrottle(limit=10, window_seconds=15 * 60)
 
 
 @app.errorhandler(403)
@@ -787,6 +797,7 @@ def _bootstrap_auth_accounts():
 user_store = UserStore(
     db_store=None,
     json_path=DATA_DIR / 'users.json',
+    id_floor=lambda: _highest_referenced_user_id(),
 )
 
 STUDENT_FIELDS = [
@@ -1157,6 +1168,10 @@ def _current_user():
     if not user or not user.get('active', True):
         session.clear()
         return None
+    if not hmac.compare_digest(str(session.get('auth_fp') or ''), _auth_fingerprint(user)):
+        # Password or e-mail changed since this sign-in, or the id now belongs to someone else.
+        session.clear()
+        return None
     public = user_public_dict(user)
     session['email'] = public['email']
     session['role'] = public['role']
@@ -1164,9 +1179,19 @@ def _current_user():
     return public
 
 
+def _auth_fingerprint(user):
+    """Ties a sign-in to the account as it was: a new password or e-mail ends every
+    other sign-in, and a cookie never opens a different account with the same id."""
+    material = f"{user.get('id')}|{user.get('email', '')}|{user.get('password_hash', '')}"
+    key = str(app.secret_key or '').encode('utf-8')
+    return hmac.new(key, material.encode('utf-8'), 'sha256').hexdigest()
+
+
 def _login_session(user):
     session.clear()
+    raw = user_store.get_by_id(user['id']) or {}
     session['authenticated'] = True
+    session['auth_fp'] = _auth_fingerprint(raw)
     session['user_id'] = user['id']
     session['email'] = user['email']
     session['role'] = user['role']
@@ -2565,6 +2590,22 @@ def _login_events_path():
     return Path(DATA_DIR) / 'login_events.json'
 
 
+def _highest_referenced_user_id():
+    """Highest account id that profiles, login history or chat still point at."""
+    highest = 0
+    for rows, key in (
+        (_load_teacher_profiles(), 'user_id'),
+        (_load_login_events(), 'user_id'),
+        (_load_chat_messages(), 'author_user_id'),
+    ):
+        for row in rows or []:
+            try:
+                highest = max(highest, int(row.get(key) or 0))
+            except (TypeError, ValueError):
+                continue
+    return highest
+
+
 def _load_login_events():
     if db_store:
         rows, version = db_store.load_login_events_versioned()
@@ -3084,6 +3125,8 @@ def login():
         if not login_throttle.hit(get_remote_address()):
             raise TooManyRequests()
         email = (request.form.get('email') or '').strip()
+        if email and not account_login_throttle.hit('account:' + normalize_email(email)):
+            raise TooManyRequests()
         password = request.form.get('password') or ''
         user = user_store.authenticate(email, password)
         if user:
@@ -3104,8 +3147,12 @@ def login():
     )
 
 
-@app.route('/logout')
+@app.route('/logout', methods=['GET', 'POST'])
 def logout():
+    # Signing out is a POST from the sidebar button, so another page can't sign anyone out.
+    # A typed /logout while signed in goes back to the dashboard instead.
+    if request.method == 'GET' and _current_user():
+        return redirect(url_for('dashboard'))
     session.clear()
     return redirect(url_for('login'))
 
@@ -4711,7 +4758,7 @@ def download_csv(name):
         buf = io.StringIO()
         writer = csv.DictWriter(buf, fieldnames=fields, extrasaction='ignore')
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(escape_rows(rows))
         data = io.BytesIO(buf.getvalue().encode('utf-8'))
         data.seek(0)
         return send_file(data, as_attachment=True, download_name=f'{name}.csv', mimetype='text/csv')
@@ -4720,7 +4767,16 @@ def download_csv(name):
     if not path.exists():
         abort(404)
     if has_full_data_access(user['role']):
-        return send_file(path, as_attachment=True, download_name=f'{name}.csv')
+        with open(path, encoding='utf-8-sig', newline='') as fh:
+            reader = csv.DictReader(fh)
+            fields = list(reader.fieldnames or [])
+            rows = list(reader)
+        buf = io.StringIO()
+        writer = csv.DictWriter(buf, fieldnames=fields, extrasaction='ignore')
+        writer.writeheader()
+        writer.writerows(escape_rows(rows))
+        data = io.BytesIO(buf.getvalue().encode('utf-8'))
+        return send_file(data, as_attachment=True, download_name=f'{name}.csv', mimetype='text/csv')
 
     all_students = load_csv(DATA_DIR / 'students.csv') if (DATA_DIR / 'students.csv').exists() else []
     all_lessons = load_csv(path) if name == 'lessons' else []
@@ -4734,7 +4790,7 @@ def download_csv(name):
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=fields, extrasaction='ignore')
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(escape_rows(rows))
     data = io.BytesIO(buf.getvalue().encode('utf-8'))
     data.seek(0)
     return send_file(data, as_attachment=True, download_name=f'{name}.csv', mimetype='text/csv')
@@ -5023,12 +5079,23 @@ def generate():
     return redirect(url_for('reports', month=report_month))
 
 
+def _can_edit_account(actor, target):
+    """Superadmins manage everyone. Admins manage teachers and their own account only."""
+    if not actor or not target:
+        return False
+    if actor.get('role') == ROLE_SUPERADMIN:
+        return True
+    if int(target.get('id') or 0) == int(actor.get('id') or 0):
+        return True
+    return target.get('role') not in MANAGEMENT_ROLES
+
+
 def _reject_admin_editing_superadmin(actor, user_id):
-    """Admins manage teachers. Only a superadmin may change a superadmin account."""
+    """Admins manage teachers. Only a superadmin may change an admin or superadmin account."""
     if not actor or actor.get('role') == ROLE_SUPERADMIN:
         return
     target = user_store.get_by_id(user_id)
-    if target and target.get('role') == ROLE_SUPERADMIN:
+    if target and not _can_edit_account(actor, target):
         raise ValueError('Somente um superadmin pode alterar esta conta.')
 
 
@@ -5110,8 +5177,8 @@ def backups_download():
         if db_store is not None:
             data = db_store.export_all()
             zf.writestr('mister_wiz_dados.json', json.dumps(data, ensure_ascii=False, indent=1))
-            zf.writestr('alunos.csv', _rows_to_csv_text('students', data['students']))
-            zf.writestr('aulas.csv', _rows_to_csv_text('lessons', data['lessons']))
+            zf.writestr('alunos.csv', _rows_to_csv_text('students', escape_rows(data['students'])))
+            zf.writestr('aulas.csv', _rows_to_csv_text('lessons', escape_rows(data['lessons'])))
         else:
             for name in BACKUP_DATA_FILES:
                 path = Path(DATA_DIR) / name
@@ -5206,6 +5273,10 @@ def manage_teachers():
                     teacher_name=request.form.get('teacher_name'),
                     active=request.form.get('active') == '1',
                 )
+                if user_id == actor['id']:
+                    # Keep the person editing their own account signed in here;
+                    # their other sign-ins end because the password or e-mail changed.
+                    session['auth_fp'] = _auth_fingerprint(user_store.get_by_id(user_id) or {})
                 messages.append('Usuário atualizado.')
             elif action == 'delete':
                 user_id = int(request.form.get('user_id', '0'))
@@ -5228,6 +5299,7 @@ def manage_teachers():
         wa_raw = (profile.get('whatsapp') or '').strip()
         enriched_users.append({
             **u,
+            'can_edit': _can_edit_account(actor, u),
             'last_login_at': last_event['logged_at'] if last_event else '',
             'last_login_label': format_logged_at(
                 last_event['logged_at'] if last_event else '',
